@@ -9,23 +9,29 @@ import SwiftUI
 
 struct MainTabView: View {
     @State private var selectedTab: AppTab = .home
+    @State private var showAccount = false
 
     var body: some View {
         Group {
             switch selectedTab {
             case .home:
-                HomeView()
+                HomeView(onProfileTapped: { showAccount = true })
             case .shorts:
                 ShortsView()
             case .subscriptions:
-                SubscriptionsView()
+                SubscriptionsView(onProfileTapped: { showAccount = true })
             case .library:
-                LibraryView()
+                LibraryView(onProfileTapped: { showAccount = true })
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             CustomTabBar(selectedTab: $selectedTab, onCreateTapped: {})
+        }
+        .fullScreenCover(isPresented: $showAccount) {
+            NavigationStack {
+                AccountView(onCloseTapped: { showAccount = false })
+            }
         }
     }
 }

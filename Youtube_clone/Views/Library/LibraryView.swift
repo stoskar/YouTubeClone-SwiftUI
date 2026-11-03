@@ -8,9 +8,10 @@
 import SwiftUI
 
 struct LibraryView: View {
+    var onProfileTapped: () -> Void = {}
     var body: some View {
         VStack(spacing: 0) {
-            TopBarView()
+            TopBarView(onProfileTapped: onProfileTapped)
 
             ScrollView {
                 VStack(spacing: 0) {

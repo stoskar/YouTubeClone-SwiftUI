@@ -8,13 +8,14 @@
 import SwiftUI
 
 struct HomeView: View {
+    var onProfileTapped: () -> Void = {}
     
     private let categories = ["All", "Under 10 min", "Music", "Manga", "Gaming", "Live", "News"]
     @State private var selectedCategory = "All"
     
     var body: some View {
         VStack(spacing: 0) {
-            TopBarView()
+            TopBarView(onProfileTapped: onProfileTapped)
             categoryChips
             
             ScrollView {

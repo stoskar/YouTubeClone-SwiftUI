@@ -8,13 +8,14 @@
 import SwiftUI
 
 struct SubscriptionsView: View {
+    var onProfileTapped: () -> Void = {}
 
     private let filters = ["All", "Today", "Continue watching", "Unwatched"]
     @State private var selectedFilter = "All"
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBarView()
+            TopBarView(onProfileTapped: onProfileTapped)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
