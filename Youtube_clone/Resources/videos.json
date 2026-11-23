@@ -1,0 +1,42 @@
+[
+    {
+        "id": "v001",
+        "title": "Config 2022 Opening Keynote - Dylan Field",
+        "channelName": "Figma",
+        "views": "437K views",
+        "uploadedAgo": "7 days ago",
+        "duration": "12:40"
+    },
+    {
+        "id": "v002",
+        "title": "SwiftUI Layout Explained: Stacks, Frames and Spacers",
+        "channelName": "Swift Studio",
+        "views": "128K views",
+        "uploadedAgo": "2 weeks ago",
+        "duration": "18:05"
+    },
+    {
+        "id": "v003",
+        "title": "Design Patterns in iOS: MVC vs MVVM",
+        "channelName": "Code Corner",
+        "views": "52K views",
+        "uploadedAgo": "3 days ago",
+        "duration": "24:31"
+    },
+    {
+        "id": "v004",
+        "title": "Building a Custom Tab Bar in SwiftUI",
+        "channelName": "Swift Studio",
+        "views": "89K views",
+        "uploadedAgo": "1 month ago",
+        "duration": "9:47"
+    },
+    {
+        "id": "v005",
+        "title": "Intro to Figma: How to Make Diagrams",
+        "channelName": "Figma",
+        "views": "1.2M views",
+        "uploadedAgo": "1 year ago",
+        "duration": "6:12"
+    }
+]
