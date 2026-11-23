@@ -13,6 +13,7 @@ final class HomeController {
     private(set) var videos: [Video] = []
     private(set) var shorts: [Short] = []
     private(set) var errorMessage: String?
+    var selectedVideo: Video?
 
     func loadContent() {
         do {
@@ -22,6 +23,14 @@ final class HomeController {
         } catch {
             errorMessage = "Could not load content: \(error.localizedDescription)"
         }
+    }
+
+    func didSelectVideo(_ video: Video) {
+        selectedVideo = video
+    }
+
+    func didCloseVideo() {
+        selectedVideo = nil
     }
 
     private func loadJSON<T: Decodable>(_ fileName: String) throws -> [T] {

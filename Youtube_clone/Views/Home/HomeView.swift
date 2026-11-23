@@ -33,7 +33,8 @@ struct HomeView: View {
                             channelName: video.channelName,
                             views: video.views,
                             uploadedAgo: video.uploadedAgo,
-                            duration: video.duration
+                            duration: video.duration,
+                            onTapped: { controller.didSelectVideo(video) }
                         )
                     }
                     shortsSection
@@ -42,6 +43,9 @@ struct HomeView: View {
         }
         .task {
             controller.loadContent()
+        }
+        .fullScreenCover(item: $controller.selectedVideo) { video in
+            VideoDetailView(video: video, onCloseTapped: { controller.didCloseVideo() })
         }
     }
     
