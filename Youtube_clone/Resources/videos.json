@@ -5,7 +5,9 @@
         "channelName": "Figma",
         "views": "437K views",
         "uploadedAgo": "7 days ago",
-        "duration": "12:40"
+        "duration": "12:40",
+        "uploadedToday": false,
+        "watchProgress": 0.4
     },
     {
         "id": "v002",
@@ -13,7 +15,9 @@
         "channelName": "Swift Studio",
         "views": "128K views",
         "uploadedAgo": "2 weeks ago",
-        "duration": "18:05"
+        "duration": "18:05",
+        "uploadedToday": false,
+        "watchProgress": 1.0
     },
     {
         "id": "v003",
@@ -21,7 +25,9 @@
         "channelName": "Code Corner",
         "views": "52K views",
         "uploadedAgo": "3 days ago",
-        "duration": "24:31"
+        "duration": "24:31",
+        "uploadedToday": false,
+        "watchProgress": 0.0
     },
     {
         "id": "v004",
@@ -29,7 +35,9 @@
         "channelName": "Swift Studio",
         "views": "89K views",
         "uploadedAgo": "1 month ago",
-        "duration": "9:47"
+        "duration": "9:47",
+        "uploadedToday": false,
+        "watchProgress": 0.0
     },
     {
         "id": "v005",
@@ -37,6 +45,48 @@
         "channelName": "Figma",
         "views": "1.2M views",
         "uploadedAgo": "1 year ago",
-        "duration": "6:12"
+        "duration": "6:12",
+        "uploadedToday": false,
+        "watchProgress": 0.0
+    },
+    {
+        "id": "v006",
+        "title": "Figma Variables: Build a Theme Switcher",
+        "channelName": "Figma",
+        "views": "21K views",
+        "uploadedAgo": "3 hours ago",
+        "duration": "14:20",
+        "uploadedToday": true,
+        "watchProgress": 0.0
+    },
+    {
+        "id": "v007",
+        "title": "Pixel Art Basics: Your First 16x16 Sprite",
+        "channelName": "Pixel Lab",
+        "views": "8.4K views",
+        "uploadedAgo": "5 hours ago",
+        "duration": "11:02",
+        "uploadedToday": true,
+        "watchProgress": 0.25
+    },
+    {
+        "id": "v008",
+        "title": "A Week Shipping My First iOS App",
+        "channelName": "Dev Diaries",
+        "views": "33K views",
+        "uploadedAgo": "4 days ago",
+        "duration": "16:48",
+        "uploadedToday": false,
+        "watchProgress": 0.7
+    },
+    {
+        "id": "v009",
+        "title": "Street Food Tour Through Old Town",
+        "channelName": "Travel Daily",
+        "views": "640K views",
+        "uploadedAgo": "2 days ago",
+        "duration": "21:15",
+        "uploadedToday": false,
+        "watchProgress": 0.0
     }
 ]
