@@ -1,0 +1,30 @@
+[
+    {
+        "id": "p001",
+        "title": "Liked videos",
+        "videoIDs": ["v002", "v003", "v006", "v008"],
+        "isPrivate": true,
+        "isLikedVideos": true
+    },
+    {
+        "id": "p002",
+        "title": "Intro to Figma: How to make diagrams in Figma",
+        "videoIDs": ["v001", "v005", "v006"],
+        "isPrivate": false,
+        "isLikedVideos": false
+    },
+    {
+        "id": "p003",
+        "title": "Watch Later",
+        "videoIDs": ["v004", "v009"],
+        "isPrivate": true,
+        "isLikedVideos": false
+    },
+    {
+        "id": "p004",
+        "title": "SwiftUI Basics",
+        "videoIDs": ["v002", "v004"],
+        "isPrivate": false,
+        "isLikedVideos": false
+    }
+]
