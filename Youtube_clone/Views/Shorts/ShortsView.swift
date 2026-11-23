@@ -18,8 +18,17 @@ struct ShortsView: View {
             ScrollView(.vertical, showsIndicators: false) {
                 LazyVStack(spacing: 0) {
                     ForEach(controller.shorts) { short in
-                        ShortPageView(short: short)
-                            .containerRelativeFrame([.horizontal, .vertical])
+                        ShortPageView(
+                            short: short,
+                            likeCount: controller.likeCount(for: short),
+                            isLiked: controller.isLiked(short),
+                            isDisliked: controller.isDisliked(short),
+                            isSubscribed: controller.isSubscribed(short),
+                            onLikeTapped: { controller.toggleLike(short) },
+                            onDislikeTapped: { controller.toggleDislike(short) },
+                            onSubscribeTapped: { controller.toggleSubscribe(short) }
+                        )
+                        .containerRelativeFrame([.horizontal, .vertical])
                     }
                 }
                 .scrollTargetLayout()

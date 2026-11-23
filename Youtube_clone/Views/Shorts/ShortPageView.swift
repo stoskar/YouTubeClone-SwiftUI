@@ -9,6 +9,13 @@ import SwiftUI
 
 struct ShortPageView: View {
     let short: Short
+    let likeCount: Int
+    var isLiked = false
+    var isDisliked = false
+    var isSubscribed = false
+    var onLikeTapped: () -> Void = {}
+    var onDislikeTapped: () -> Void = {}
+    var onSubscribeTapped: () -> Void = {}
 
     var body: some View {
         ZStack {
@@ -43,12 +50,15 @@ struct ShortPageView: View {
                 Text(short.channelHandle)
                     .font(.system(size: 14, weight: .medium))
 
-                Text("Subscribe")
-                    .font(.system(size: 14, weight: .medium))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(.red)
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                Button(action: onSubscribeTapped) {
+                    Text(isSubscribed ? "Subscribed" : "Subscribe")
+                        .font(.system(size: 14, weight: .medium))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(isSubscribed ? Color.white.opacity(0.2) : Color.red)
+                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                }
+                .buttonStyle(.plain)
             }
 
             Text(short.title)
@@ -65,8 +75,16 @@ struct ShortPageView: View {
 
     private var actionColumn: some View {
         VStack(spacing: 20) {
-            ShortsActionButton(systemName: "hand.thumbsup.fill", label: compact(short.likeCount))
-            ShortsActionButton(systemName: "hand.thumbsdown.fill", label: "Dislike")
+            ShortsActionButton(
+                systemName: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup",
+                label: compact(likeCount),
+                action: onLikeTapped
+            )
+            ShortsActionButton(
+                systemName: isDisliked ? "hand.thumbsdown.fill" : "hand.thumbsdown",
+                label: "Dislike",
+                action: onDislikeTapped
+            )
             ShortsActionButton(systemName: "text.bubble.fill", label: compact(short.commentCount))
             ShortsActionButton(systemName: "arrowshape.turn.up.right.fill", label: "Share")
             ShortsActionButton(systemName: "arrow.triangle.2.circlepath", label: "Remix")
@@ -91,6 +109,7 @@ struct ShortPageView: View {
             channelHandle: "@swiftstudio",
             likeCount: 24000,
             commentCount: 106
-        )
+        ),
+        likeCount: 24000
     )
 }
