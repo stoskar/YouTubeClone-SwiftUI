@@ -10,8 +10,7 @@ import SwiftUI
 struct SubscriptionsView: View {
     var onProfileTapped: () -> Void = {}
 
-    private let filters = ["All", "Today", "Continue watching", "Unwatched"]
-    @State private var selectedFilter = "All"
+    @State private var controller = SubscriptionsController()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -22,17 +21,35 @@ struct SubscriptionsView: View {
                     channelsRow
                     filterChips
 
-                    ForEach(0..<3) { _ in
+                    if let errorMessage = controller.errorMessage {
+                        Text(errorMessage)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 16)
+                    } else if controller.filteredVideos.isEmpty {
+                        Text("No videos here yet")
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 32)
+                    }
+
+                    ForEach(controller.filteredVideos) { video in
                         VideoCardView(
-                            title: "Config 2022 Opening Keynote - Dylan Field",
-                            channelName: "Figma",
-                            views: "437K views",
-                            uploadedAgo: "7 days ago",
-                            duration: "12:40"
+                            title: video.title,
+                            channelName: video.channelName,
+                            views: video.views,
+                            uploadedAgo: video.uploadedAgo,
+                            duration: video.duration,
+                            onTapped: { controller.didSelectVideo(video) }
                         )
                     }
                 }
             }
+        }
+        .task {
+            controller.loadContent()
+        }
+        .fullScreenCover(item: $controller.selectedVideo) { video in
+            VideoDetailView(video: video, onCloseTapped: { controller.didCloseVideo() })
         }
     }
 
@@ -40,19 +57,21 @@ struct SubscriptionsView: View {
         HStack(spacing: 0) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 16) {
-                    ForEach(0..<8) { _ in
+                    ForEach(controller.channels) { channel in
                         VStack(spacing: 6) {
                             Circle()
                                 .fill(.gray)
                                 .frame(width: 64, height: 64)
                                 .overlay(alignment: .bottomTrailing) {
-                                    Circle()
-                                        .fill(.blue)
-                                        .frame(width: 10, height: 10)
-                                        .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 2))
+                                    if channel.hasNewVideos {
+                                        Circle()
+                                            .fill(.blue)
+                                            .frame(width: 10, height: 10)
+                                            .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 2))
+                                    }
                                 }
 
-                            Text("Kola Bear")
+                            Text(channel.name)
                                 .font(.system(size: 12))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
@@ -74,9 +93,9 @@ struct SubscriptionsView: View {
     private var filterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(filters, id: \.self) { filter in
-                    CategoryChipView(title: filter, isSelected: filter == selectedFilter) {
-                        selectedFilter = filter
+                ForEach(SubscriptionFilter.allCases) { filter in
+                    CategoryChipView(title: filter.rawValue, isSelected: filter == controller.selectedFilter) {
+                        controller.didSelectFilter(filter)
                     }
                 }
             }
