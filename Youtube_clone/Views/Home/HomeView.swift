@@ -12,24 +12,36 @@ struct HomeView: View {
     
     private let categories = ["All", "Under 10 min", "Music", "Manga", "Gaming", "Live", "News"]
     @State private var selectedCategory = "All"
-    
+    @State private var controller = HomeController()
+
     var body: some View {
         VStack(spacing: 0) {
             TopBarView(onProfileTapped: onProfileTapped)
             categoryChips
-            
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    VideoCardView(
-                        title: "Config 2022 Opening Keynote - Dylan Field",
-                        channelName: "Figma",
-                        views: "437K views",
-                        uploadedAgo: "7 days ago",
-                        duration: "12:40"
-                    )
+                    if let errorMessage = controller.errorMessage {
+                        Text(errorMessage)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 16)
+                    }
+
+                    ForEach(controller.videos) { video in
+                        VideoCardView(
+                            title: video.title,
+                            channelName: video.channelName,
+                            views: video.views,
+                            uploadedAgo: video.uploadedAgo,
+                            duration: video.duration
+                        )
+                    }
                     shortsSection
                 }
             }
+        }
+        .task {
+            controller.loadVideos()
         }
     }
     
