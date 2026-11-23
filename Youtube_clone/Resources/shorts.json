@@ -2,26 +2,41 @@
     {
         "id": "s001",
         "title": "SwiftUI tip: animate any view in one line",
-        "views": "166K views"
+        "views": "166K views",
+        "channelHandle": "@swiftstudio",
+        "likeCount": 24000,
+        "commentCount": 106
     },
     {
         "id": "s002",
         "title": "Figma auto layout in 30 seconds",
-        "views": "312K views"
+        "views": "312K views",
+        "channelHandle": "@figmatips",
+        "likeCount": 41200,
+        "commentCount": 389
     },
     {
         "id": "s003",
         "title": "Why your @State isn't updating",
-        "views": "48K views"
+        "views": "48K views",
+        "channelHandle": "@codecorner",
+        "likeCount": 3100,
+        "commentCount": 57
     },
     {
         "id": "s004",
         "title": "Xcode shortcut you didn't know",
-        "views": "1.1M views"
+        "views": "1.1M views",
+        "channelHandle": "@swiftstudio",
+        "likeCount": 152000,
+        "commentCount": 1204
     },
     {
         "id": "s005",
         "title": "MVC vs MVVM in under a minute",
-        "views": "87K views"
+        "views": "87K views",
+        "channelHandle": "@codecorner",
+        "likeCount": 9800,
+        "commentCount": 212
     }
 ]
