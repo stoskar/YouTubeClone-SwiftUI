@@ -13,6 +13,7 @@ struct VideoCardView: View {
     let views: String
     let uploadedAgo: String
     let duration: String
+    var onTapped: () -> Void = {}
     var onMoreTapped: () -> Void = {}
 
     var body: some View {
@@ -52,6 +53,9 @@ struct VideoCardView: View {
             }
             .padding(.horizontal, 16)
         }
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onTapped)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
