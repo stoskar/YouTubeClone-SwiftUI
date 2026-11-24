@@ -8,8 +8,9 @@
 import SwiftUI
 
 struct AccountSwitcherView: View {
-    @Environment(\.dismiss) private var dismiss
-
+    let user: User
+    let subscriberText: String
+    var onCloseTapped: () -> Void = {}
     var onEditChannelTapped: () -> Void = {}
 
     var body: some View {
@@ -40,9 +41,7 @@ struct AccountSwitcherView: View {
 
     private var header: some View {
         HStack(spacing: 16) {
-            Button {
-                dismiss()
-            } label: {
+            Button(action: onCloseTapped) {
                 Image(systemName: "xmark")
                     .font(.system(size: 20))
             }
@@ -61,10 +60,10 @@ struct AccountSwitcherView: View {
 
     private var accountInfo: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Kola Bear")
+            Text(user.name)
                 .font(.system(size: 16))
 
-            Text("kolabear@example.com")
+            Text(user.email)
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
         }
@@ -81,14 +80,14 @@ struct AccountSwitcherView: View {
                 .frame(width: 40, height: 40)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Kola Bear")
+                Text(user.name)
                     .font(.system(size: 17, weight: .medium))
 
-                Text("@user-fb8pr4rj12")
+                Text(user.handle)
                     .font(.system(size: 14))
                     .foregroundStyle(.secondary)
 
-                Text("No subscribers")
+                Text(subscriberText)
                     .font(.system(size: 14))
                     .foregroundStyle(.secondary)
 
@@ -133,6 +132,15 @@ struct AccountSwitcherView: View {
 
 #Preview {
     NavigationStack {
-        AccountSwitcherView()
+        AccountSwitcherView(
+            user: User(
+                id: "u001",
+                name: "Kola Bear",
+                handle: "@user-fb8pr4rj12",
+                email: "kolabear@example.com",
+                subscriberCount: 0
+            ),
+            subscriberText: "No subscribers"
+        )
     }
 }

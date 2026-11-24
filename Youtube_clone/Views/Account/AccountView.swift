@@ -10,7 +10,7 @@ import SwiftUI
 struct AccountView: View {
     var onCloseTapped: () -> Void = {}
 
-    @State private var showSwitcher = false
+    @State private var controller = AccountController()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -18,6 +18,12 @@ struct AccountView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    if let errorMessage = controller.errorMessage {
+                        Text(errorMessage)
+                            .foregroundStyle(.secondary)
+                            .padding(16)
+                    }
+
                     profileSection
 
                     menuGroup {
@@ -54,8 +60,17 @@ struct AccountView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(isPresented: $showSwitcher) {
-            AccountSwitcherView()
+        .navigationDestination(isPresented: $controller.isShowingSwitcher) {
+            if let user = controller.user {
+                AccountSwitcherView(
+                    user: user,
+                    subscriberText: controller.subscriberText,
+                    onCloseTapped: { controller.didCloseSwitcher() }
+                )
+            }
+        }
+        .task {
+            controller.loadUser()
         }
     }
 
@@ -82,7 +97,7 @@ struct AccountView: View {
 
     private var profileSection: some View {
         Button {
-            showSwitcher = true
+            controller.didTapProfile()
         } label: {
             HStack(alignment: .top, spacing: 12) {
                 Circle()
@@ -90,11 +105,11 @@ struct AccountView: View {
                     .frame(width: 36, height: 36)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Kola Bear")
+                    Text(controller.user?.name ?? "")
                         .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(.primary)
 
-                    Text("@user-fb8pr4rj12")
+                    Text(controller.user?.handle ?? "")
                         .font(.system(size: 15))
                         .foregroundStyle(.secondary)
 
