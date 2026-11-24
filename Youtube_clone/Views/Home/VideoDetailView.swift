@@ -8,8 +8,16 @@
 import SwiftUI
 
 struct VideoDetailView: View {
-    let video: Video
     var onCloseTapped: () -> Void = {}
+
+    @State private var controller: VideoDetailController
+
+    private var video: Video { controller.video }
+
+    init(video: Video, onCloseTapped: @escaping () -> Void = {}) {
+        self.onCloseTapped = onCloseTapped
+        _controller = State(initialValue: VideoDetailController(video: video))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -31,6 +39,9 @@ struct VideoDetailView: View {
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+        .task {
+            controller.loadSubscriptionState()
         }
     }
 
@@ -71,13 +82,15 @@ struct VideoDetailView: View {
 
             Spacer()
 
-            Button("Subscribe") {}
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Color(.systemBackground))
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(Color.primary)
-                .clipShape(Capsule())
+            Button(controller.isSubscribed ? "Subscribed" : "Subscribe") {
+                controller.didTapSubscribe()
+            }
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(controller.isSubscribed ? Color.primary : Color(.systemBackground))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(controller.isSubscribed ? Color(.secondarySystemBackground) : Color.primary)
+            .clipShape(Capsule())
         }
     }
 }
