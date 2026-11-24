@@ -10,6 +10,7 @@ import SwiftUI
 struct ShortCardView: View {
     let title: String
     let views: String
+    var onTapped: () -> Void = {}
     var onMoreTapped: () -> Void = {}
 
     var body: some View {
@@ -32,6 +33,9 @@ struct ShortCardView: View {
                 }
                 .padding(10)
             }
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onTapped)
+            .accessibilityAddTraits(.isButton)
     }
 }
 
