@@ -10,8 +10,6 @@ import SwiftUI
 struct HomeView: View {
     var onProfileTapped: () -> Void = {}
     
-    private let categories = ["All", "Under 10 min", "Music", "Manga", "Gaming", "Live", "News"]
-    @State private var selectedCategory = "All"
     @State private var controller = HomeController()
 
     var body: some View {
@@ -27,7 +25,7 @@ struct HomeView: View {
                             .padding(.horizontal, 16)
                     }
 
-                    ForEach(controller.videos) { video in
+                    ForEach(controller.filteredVideos) { video in
                         VideoCardView(
                             title: video.title,
                             channelName: video.channelName,
@@ -58,9 +56,9 @@ struct HomeView: View {
                     .background(Color(.secondarySystemBackground))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                 
-                ForEach(categories, id: \.self) { category in
-                    CategoryChipView(title: category, isSelected: category == selectedCategory) {
-                        selectedCategory = category
+                ForEach(controller.categories, id: \.self) { category in
+                    CategoryChipView(title: category, isSelected: category == controller.selectedCategory) {
+                        controller.didSelectCategory(category)
                     }
                 }
             }
