@@ -8,7 +8,11 @@
 import SwiftUI
 
 struct ShortsView: View {
-    @State private var controller = ShortsController()
+    @State private var controller: ShortsController
+
+    init(startShortID: String? = nil) {
+        _controller = State(initialValue: ShortsController(startShortID: startShortID))
+    }
 
     var body: some View {
         ZStack(alignment: .top) {

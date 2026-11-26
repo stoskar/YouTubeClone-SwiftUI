@@ -9,6 +9,7 @@ import SwiftUI
 
 struct HomeView: View {
     var onProfileTapped: () -> Void = {}
+    var onShortTapped: (Short) -> Void = { _ in }
     
     @State private var controller = HomeController()
 
@@ -83,7 +84,8 @@ struct HomeView: View {
                     ForEach(controller.shorts) { short in
                         ShortCardView(
                             title: short.title,
-                            views: short.views
+                            views: short.views,
+                            onTapped: { onShortTapped(short) }
                         )
                     }
                 }

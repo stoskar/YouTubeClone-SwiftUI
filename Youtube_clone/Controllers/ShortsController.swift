@@ -15,6 +15,11 @@ final class ShortsController {
     private(set) var likedShortIDs: Set<String> = []
     private(set) var dislikedShortIDs: Set<String> = []
     private(set) var subscribedHandles: Set<String> = []
+    let startShortID: String?
+
+    init(startShortID: String? = nil) {
+        self.startShortID = startShortID
+    }
 
     func isLiked(_ short: Short) -> Bool {
         likedShortIDs.contains(short.id)
@@ -66,10 +71,19 @@ final class ShortsController {
 
         do {
             let data = try Data(contentsOf: url)
-            shorts = try JSONDecoder().decode([Short].self, from: data)
+            let loaded = try JSONDecoder().decode([Short].self, from: data)
+            shorts = startingAtSelectedShort(loaded)
             errorMessage = nil
         } catch {
             errorMessage = "Could not load shorts: \(error.localizedDescription)"
         }
+    }
+
+    private func startingAtSelectedShort(_ shorts: [Short]) -> [Short] {
+        guard let startShortID,
+              let index = shorts.firstIndex(where: { $0.id == startShortID }) else {
+            return shorts
+        }
+        return Array(shorts[index...] + shorts[..<index])
     }
 }
