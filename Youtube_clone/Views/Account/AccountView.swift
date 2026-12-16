@@ -10,7 +10,7 @@ import SwiftUI
 struct AccountView: View {
     var onCloseTapped: () -> Void = {}
 
-    @State private var showSwitcher = false
+    @State private var viewModel = AccountViewModel()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -18,6 +18,12 @@ struct AccountView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    if let errorMessage = viewModel.errorMessage {
+                        Text(errorMessage)
+                            .foregroundStyle(.secondary)
+                            .padding(16)
+                    }
+
                     profileSection
 
                     menuGroup {
@@ -54,8 +60,17 @@ struct AccountView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(isPresented: $showSwitcher) {
-            AccountSwitcherView()
+        .navigationDestination(isPresented: $viewModel.isShowingSwitcher) {
+            if let user = viewModel.user {
+                AccountSwitcherView(
+                    user: user,
+                    subscriberText: viewModel.subscriberText,
+                    onCloseTapped: { viewModel.closeSwitcher() }
+                )
+            }
+        }
+        .task {
+            await viewModel.load()
         }
     }
 
@@ -82,7 +97,7 @@ struct AccountView: View {
 
     private var profileSection: some View {
         Button {
-            showSwitcher = true
+            viewModel.showSwitcher()
         } label: {
             HStack(alignment: .top, spacing: 12) {
                 Circle()
@@ -90,11 +105,11 @@ struct AccountView: View {
                     .frame(width: 36, height: 36)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Kola Bear")
+                    Text(viewModel.nameText)
                         .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(.primary)
 
-                    Text("@user-fb8pr4rj12")
+                    Text(viewModel.handleText)
                         .font(.system(size: 15))
                         .foregroundStyle(.secondary)
 
