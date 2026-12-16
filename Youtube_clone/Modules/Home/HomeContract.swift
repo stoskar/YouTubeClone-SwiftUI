@@ -27,6 +27,7 @@ protocol HomePresenterProtocol: AnyObject {
     func didSelectCategory(_ category: String)
     func didSelectVideo(_ video: Video)
     func didCloseVideo()
+    func didTapShort(_ short: Short)
 }
 
 /// Presenter → Interactor: "go get data".
@@ -45,4 +46,6 @@ protocol HomeInteractorOutputProtocol: AnyObject {
 /// a screen and the Router builds *what* is shown.
 protocol HomeRouterProtocol: AnyObject {
     func makeVideoDetailView(for video: Video, onClose: @escaping () -> Void) -> AnyView
+    /// Leaves the module: the tab switch belongs to MainTabView.
+    func openShort(_ short: Short)
 }

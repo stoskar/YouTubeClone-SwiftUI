@@ -46,6 +46,10 @@ extension HomePresenter: HomePresenterProtocol {
     func didCloseVideo() {
         view?.hideVideoDetail()
     }
+
+    func didTapShort(_ short: Short) {
+        router.openShort(short)
+    }
 }
 
 // MARK: - Interactor → Presenter

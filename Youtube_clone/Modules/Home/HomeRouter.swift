@@ -9,12 +9,21 @@ import SwiftUI
 
 /// The "R" in VIPER: builds the module and owns navigation out of it.
 final class HomeRouter: HomeRouterProtocol {
+    private let onShortTapped: (Short) -> Void
+
+    init(onShortTapped: @escaping (Short) -> Void) {
+        self.onShortTapped = onShortTapped
+    }
+
     /// The module's assembly: creates V, I, P and R and connects them.
     /// Nobody outside the module needs to know these classes exist.
-    static func createModule(onProfileTapped: @escaping () -> Void = {}) -> HomeView {
+    static func createModule(
+        onProfileTapped: @escaping () -> Void = {},
+        onShortTapped: @escaping (Short) -> Void = { _ in }
+    ) -> HomeView {
         let state = HomeViewState()
         let interactor = HomeInteractor()
-        let router = HomeRouter()
+        let router = HomeRouter(onShortTapped: onShortTapped)
         let presenter = HomePresenter(view: state, interactor: interactor, router: router)
         interactor.presenter = presenter
 
@@ -23,5 +32,9 @@ final class HomeRouter: HomeRouterProtocol {
 
     func makeVideoDetailView(for video: Video, onClose: @escaping () -> Void) -> AnyView {
         AnyView(VideoDetailView(video: video, onCloseTapped: onClose))
+    }
+
+    func openShort(_ short: Short) {
+        onShortTapped(short)
     }
 }
