@@ -17,6 +17,9 @@ final class HomeViewModel {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
 
+    /// Navigation is state too: when this is set, the View shows the detail screen.
+    var selectedVideo: Video?
+
     private let videoService: VideoService
 
     /// Dependency Injection: the service comes in from outside.
@@ -39,5 +42,13 @@ final class HomeViewModel {
         } catch {
             errorMessage = "Could not load content: \(error.localizedDescription)"
         }
+    }
+
+    func selectVideo(_ video: Video) {
+        selectedVideo = video
+    }
+
+    func closeVideo() {
+        selectedVideo = nil
     }
 }
