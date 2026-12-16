@@ -14,15 +14,18 @@ struct AppDependencies {
     let videoRepository: VideoRepository
     let channelRepository: ChannelRepository
     let playlistRepository: PlaylistRepository
+    let userRepository: UserRepository
 
     init(
         videoRepository: VideoRepository = DefaultVideoRepository(),
         channelRepository: ChannelRepository = DefaultChannelRepository(),
-        playlistRepository: PlaylistRepository = DefaultPlaylistRepository()
+        playlistRepository: PlaylistRepository = DefaultPlaylistRepository(),
+        userRepository: UserRepository = DefaultUserRepository()
     ) {
         self.videoRepository = videoRepository
         self.channelRepository = channelRepository
         self.playlistRepository = playlistRepository
+        self.userRepository = userRepository
     }
 
     // MARK: - Use cases
