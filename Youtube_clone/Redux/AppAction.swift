@@ -15,4 +15,5 @@ enum AppAction {
     case videoClosed
 
     case home(HomeAction)
+    case shorts(ShortsAction)
 }

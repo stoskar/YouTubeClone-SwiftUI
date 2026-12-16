@@ -16,4 +16,5 @@ struct AppState {
     var presentedVideo: Video?
 
     var home = HomeState()
+    var shorts = ShortsState()
 }

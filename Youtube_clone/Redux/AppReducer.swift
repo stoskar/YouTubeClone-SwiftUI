@@ -32,6 +32,10 @@ func appReducer(state: inout AppState, action: AppAction, environment: AppEnviro
     case .home(let homeAction):
         return homeReducer(state: &state.home, action: homeAction, environment: environment)
             .map(AppAction.home)
+
+    case .shorts(let shortsAction):
+        return shortsReducer(state: &state.shorts, action: shortsAction, environment: environment)
+            .map(AppAction.shorts)
     }
 }
 
