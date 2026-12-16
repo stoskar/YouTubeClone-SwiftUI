@@ -12,24 +12,52 @@ struct HomeView: View {
     
     private let categories = ["All", "Under 10 min", "Music", "Manga", "Gaming", "Live", "News"]
     @State private var selectedCategory = "All"
-    
+
+    // The view state is what SwiftUI draws; the Presenter is who it reports taps to.
+    @State private var state: HomeViewState
+    @State private var presenter: HomePresenter
+
+    init(onProfileTapped: @escaping () -> Void = {}) {
+        self.onProfileTapped = onProfileTapped
+        let state = HomeViewState()
+        _state = State(initialValue: state)
+        _presenter = State(initialValue: HomePresenter(view: state))
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             TopBarView(onProfileTapped: onProfileTapped)
             categoryChips
-            
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    VideoCardView(
-                        title: "Config 2022 Opening Keynote - Dylan Field",
-                        channelName: "Figma",
-                        views: "437K views",
-                        uploadedAgo: "7 days ago",
-                        duration: "12:40"
-                    )
+                    if state.isLoading && state.videos.isEmpty {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 32)
+                    }
+
+                    if let errorMessage = state.errorMessage {
+                        Text(errorMessage)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 16)
+                    }
+
+                    ForEach(state.videos) { video in
+                        VideoCardView(
+                            title: video.title,
+                            channelName: video.channelName,
+                            views: video.views,
+                            uploadedAgo: video.uploadedAgo,
+                            duration: video.duration
+                        )
+                    }
                     shortsSection
                 }
             }
+        }
+        .task {
+            await presenter.viewDidLoad()
         }
     }
     
@@ -66,10 +94,10 @@ struct HomeView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(0..<5) { _ in
+                    ForEach(state.shorts) { short in
                         ShortCardView(
-                            title: "Config 2022 Opening Keynote - Dylan Field",
-                            views: "166K views"
+                            title: short.title,
+                            views: short.views
                         )
                     }
                 }
