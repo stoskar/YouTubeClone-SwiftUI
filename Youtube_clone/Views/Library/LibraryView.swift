@@ -9,18 +9,41 @@ import SwiftUI
 
 struct LibraryView: View {
     var onProfileTapped: () -> Void = {}
+
+    @State private var state: LibraryViewState
+    @State private var presenter: LibraryPresenter
+
+    init(onProfileTapped: @escaping () -> Void = {}) {
+        self.onProfileTapped = onProfileTapped
+        let state = LibraryViewState()
+        _state = State(initialValue: state)
+        _presenter = State(initialValue: LibraryPresenter(view: state))
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             TopBarView(onProfileTapped: onProfileTapped)
 
             ScrollView {
                 VStack(spacing: 0) {
+                    if let errorMessage = state.errorMessage {
+                        Text(errorMessage)
+                            .foregroundStyle(.secondary)
+                            .padding(16)
+                    }
+
                     historySection
                     Divider()
                     playlistsSection
                     Divider()
                 }
             }
+        }
+        .task {
+            await presenter.viewDidLoad()
+        }
+        .fullScreenCover(item: $state.selectedVideo) { video in
+            VideoDetailView(video: video, onCloseTapped: { presenter.didCloseVideo() })
         }
     }
 
@@ -30,14 +53,18 @@ struct LibraryView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 20) {
-                    libraryCard(title: "Shorts", subtitle: "18 watched") {
+                    libraryCard(title: "Shorts", subtitle: state.shortsSubtitle) {
                         shortsThumbnail
                     }
-                    libraryCard(title: "What's figma?", subtitle: "18 watched") {
-                        videoThumbnail
-                    }
-                    libraryCard(title: "Watch Later", subtitle: "Private") {
-                        Color(.secondarySystemBackground)
+
+                    ForEach(state.historyVideos) { video in
+                        libraryCard(
+                            title: video.title,
+                            subtitle: video.channelName,
+                            onTapped: { presenter.didSelectVideo(video) }
+                        ) {
+                            videoThumbnail(for: video)
+                        }
                     }
                 }
                 .padding(.horizontal, 16)
@@ -52,14 +79,14 @@ struct LibraryView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 20) {
-                    libraryCard(title: "Liked videos", subtitle: "18 watched") {
-                        likedThumbnail
-                    }
-                    libraryCard(title: "Intro to Figma: How to make diagrams in Figma", subtitle: "18 watched") {
-                        playlistThumbnail
-                    }
-                    libraryCard(title: "Watch Later", subtitle: "Private") {
-                        Color(.secondarySystemBackground)
+                    ForEach(state.playlists) { playlist in
+                        libraryCard(title: playlist.title, subtitle: playlist.subtitle) {
+                            if playlist.isLikedVideos {
+                                likedThumbnail(count: playlist.videoCount)
+                            } else {
+                                playlistThumbnail(count: playlist.videoCount)
+                            }
+                        }
                     }
                 }
                 .padding(.horizontal, 16)
@@ -88,6 +115,7 @@ struct LibraryView: View {
     private func libraryCard<Thumbnail: View>(
         title: String,
         subtitle: String,
+        onTapped: @escaping () -> Void = {},
         @ViewBuilder thumbnail: () -> Thumbnail
     ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -112,6 +140,8 @@ struct LibraryView: View {
             }
         }
         .frame(width: 170)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onTapped)
     }
 
     // MARK: - Thumbnails
@@ -135,10 +165,10 @@ struct LibraryView: View {
         }
     }
 
-    private var videoThumbnail: some View {
+    private func videoThumbnail(for video: Video) -> some View {
         Color(.secondarySystemBackground)
             .overlay(alignment: .bottomTrailing) {
-                Text("12:40")
+                Text(video.duration)
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 4)
@@ -153,30 +183,30 @@ struct LibraryView: View {
                         .fill(.gray)
                     Rectangle()
                         .fill(.red)
-                        .frame(width: 20)
+                        .frame(width: 170 * video.watchProgress)
                 }
                 .frame(height: 3)
             }
     }
 
-    private var likedThumbnail: some View {
+    private func likedThumbnail(count: Int) -> some View {
         Color(.secondarySystemBackground)
             .overlay {
                 VStack(spacing: 4) {
                     Image(systemName: "hand.thumbsup.fill")
                         .font(.system(size: 20))
-                    Text("268")
+                    Text("\(count)")
                         .font(.system(size: 13, weight: .semibold))
                 }
             }
     }
 
-    private var playlistThumbnail: some View {
+    private func playlistThumbnail(count: Int) -> some View {
         Color(.secondarySystemBackground)
             .overlay(alignment: .bottom) {
                 HStack(spacing: 6) {
                     Image(systemName: "text.line.first.and.arrowtriangle.forward")
-                    Text("2")
+                    Text("\(count)")
                 }
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(.white)
