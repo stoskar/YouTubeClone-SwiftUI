@@ -9,13 +9,19 @@ import SwiftUI
 
 struct HomeView: View {
     var onProfileTapped: () -> Void = {}
+    /// Switching tabs belongs to MainTabView, so Home just passes the tap up.
+    var onShortTapped: (Short) -> Void = { _ in }
 
     // The view state is what SwiftUI draws; the Presenter is who it reports taps to.
     @State private var state: HomeViewState
     @State private var presenter: HomePresenter
 
-    init(onProfileTapped: @escaping () -> Void = {}) {
+    init(
+        onProfileTapped: @escaping () -> Void = {},
+        onShortTapped: @escaping (Short) -> Void = { _ in }
+    ) {
         self.onProfileTapped = onProfileTapped
+        self.onShortTapped = onShortTapped
         let state = HomeViewState()
         _state = State(initialValue: state)
         _presenter = State(initialValue: HomePresenter(view: state))
@@ -98,7 +104,8 @@ struct HomeView: View {
                     ForEach(state.shorts) { short in
                         ShortCardView(
                             title: short.title,
-                            views: short.views
+                            views: short.views,
+                            onTapped: { onShortTapped(short) }
                         )
                     }
                 }
