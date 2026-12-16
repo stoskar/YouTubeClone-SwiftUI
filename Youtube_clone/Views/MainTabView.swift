@@ -26,7 +26,7 @@ struct MainTabView: View {
             case .shorts:
                 ShortsRouter.createModule(startShortID: startShortID)
             case .subscriptions:
-                SubscriptionsView(onProfileTapped: { showAccount = true })
+                SubscriptionsRouter.createModule(onProfileTapped: { showAccount = true })
             case .library:
                 LibraryView(onProfileTapped: { showAccount = true })
             }
