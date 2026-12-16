@@ -36,6 +36,10 @@ struct AppDependencies {
     func makeHomeViewModel() -> HomeViewModel {
         HomeViewModel(fetchHomeFeed: fetchHomeFeed, filterVideosByCategory: filterVideosByCategory)
     }
+
+    func makeShortsViewModel(startShortID: String? = nil) -> ShortsViewModel {
+        ShortsViewModel(startShortID: startShortID, fetchShorts: fetchShorts)
+    }
 }
 
 extension EnvironmentValues {
