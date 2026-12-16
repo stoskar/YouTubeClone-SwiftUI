@@ -23,6 +23,10 @@ struct AppDependencies {
         FetchHomeFeedUseCase(videoRepository: videoRepository)
     }
 
+    var filterVideosByCategory: FilterVideosByCategoryUseCase {
+        FilterVideosByCategoryUseCase()
+    }
+
     // MARK: - ViewModel factories
 
     func makeHomeViewModel() -> HomeViewModel {
