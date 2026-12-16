@@ -35,7 +35,10 @@ struct MainTabView: View {
                     onProfileTapped: { showAccount = true }
                 )
             case .library:
-                LibraryView(onProfileTapped: { showAccount = true })
+                LibraryView(
+                    viewModel: dependencies.makeLibraryViewModel(),
+                    onProfileTapped: { showAccount = true }
+                )
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
