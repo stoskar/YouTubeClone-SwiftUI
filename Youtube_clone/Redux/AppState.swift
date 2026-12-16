@@ -17,4 +17,5 @@ struct AppState {
 
     var home = HomeState()
     var shorts = ShortsState()
+    var subscriptions = SubscriptionsState()
 }

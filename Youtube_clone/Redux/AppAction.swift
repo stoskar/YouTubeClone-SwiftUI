@@ -16,4 +16,5 @@ enum AppAction {
 
     case home(HomeAction)
     case shorts(ShortsAction)
+    case subscriptions(SubscriptionsAction)
 }
