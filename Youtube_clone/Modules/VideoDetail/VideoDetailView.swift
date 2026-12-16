@@ -11,6 +11,22 @@ struct VideoDetailView: View {
     let video: Video
     var onCloseTapped: () -> Void = {}
 
+    @State private var state: VideoDetailViewState
+    private let presenter: VideoDetailPresenterProtocol
+
+    /// Called only by VideoDetailRouter.createModule.
+    init(
+        video: Video,
+        state: VideoDetailViewState,
+        presenter: VideoDetailPresenterProtocol,
+        onCloseTapped: @escaping () -> Void = {}
+    ) {
+        self.video = video
+        _state = State(initialValue: state)
+        self.presenter = presenter
+        self.onCloseTapped = onCloseTapped
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             player
@@ -21,7 +37,7 @@ struct VideoDetailView: View {
                         Text(video.title)
                             .font(.system(size: 18, weight: .semibold))
 
-                        Text("\(video.views) · \(video.uploadedAgo)")
+                        Text(state.metadataText)
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                     }
@@ -31,6 +47,9 @@ struct VideoDetailView: View {
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+        .task {
+            await presenter.viewDidLoad()
         }
     }
 
@@ -70,12 +89,22 @@ struct VideoDetailView: View {
                 .font(.system(size: 15, weight: .medium))
 
             Spacer()
+
+            Button(state.subscribeButtonTitle) {
+                presenter.didTapSubscribe()
+            }
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(state.isSubscribed ? Color.primary : Color(.systemBackground))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(state.isSubscribed ? Color(.secondarySystemBackground) : Color.primary)
+            .clipShape(Capsule())
         }
     }
 }
 
 #Preview {
-    VideoDetailView(
+    VideoDetailRouter.createModule(
         video: Video(
             id: "v001",
             title: "Config 2022 Opening Keynote - Dylan Field",

@@ -31,7 +31,7 @@ final class HomeRouter: HomeRouterProtocol {
     }
 
     func makeVideoDetailView(for video: Video, onClose: @escaping () -> Void) -> AnyView {
-        AnyView(VideoDetailView(video: video, onCloseTapped: onClose))
+        AnyView(VideoDetailRouter.createModule(video: video, onCloseTapped: onClose))
     }
 
     func openShort(_ short: Short) {

@@ -19,6 +19,6 @@ final class LibraryRouter: LibraryRouterProtocol {
     }
 
     func makeVideoDetailView(for video: Video, onClose: @escaping () -> Void) -> AnyView {
-        AnyView(VideoDetailView(video: video, onCloseTapped: onClose))
+        AnyView(VideoDetailRouter.createModule(video: video, onCloseTapped: onClose))
     }
 }
