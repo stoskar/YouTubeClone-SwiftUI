@@ -10,12 +10,18 @@ import SwiftUI
 struct MainTabView: View {
     @State private var selectedTab: AppTab = .home
     @State private var showAccount = false
+    @Environment(\.dependencies) private var dependencies
 
     var body: some View {
         Group {
             switch selectedTab {
             case .home:
-                HomeView(onProfileTapped: { showAccount = true })
+                // A new ViewModel is built on each redraw, but @State inside
+                // HomeView keeps the first one, so the extra copies are just dropped.
+                HomeView(
+                    viewModel: dependencies.makeHomeViewModel(),
+                    onProfileTapped: { showAccount = true }
+                )
             case .shorts:
                 ShortsView()
             case .subscriptions:

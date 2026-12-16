@@ -12,24 +12,49 @@ struct HomeView: View {
     
     private let categories = ["All", "Under 10 min", "Music", "Manga", "Gaming", "Live", "News"]
     @State private var selectedCategory = "All"
-    
+
+    @State private var viewModel: HomeViewModel
+
+    /// The view doesn't build its own ViewModel: it is handed one by AppDependencies.
+    init(viewModel: HomeViewModel, onProfileTapped: @escaping () -> Void = {}) {
+        _viewModel = State(initialValue: viewModel)
+        self.onProfileTapped = onProfileTapped
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             TopBarView(onProfileTapped: onProfileTapped)
             categoryChips
-            
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    VideoCardView(
-                        title: "Config 2022 Opening Keynote - Dylan Field",
-                        channelName: "Figma",
-                        views: "437K views",
-                        uploadedAgo: "7 days ago",
-                        duration: "12:40"
-                    )
+                    if viewModel.isLoading && viewModel.videos.isEmpty {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 32)
+                    }
+
+                    if let errorMessage = viewModel.errorMessage {
+                        Text(errorMessage)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 16)
+                    }
+
+                    ForEach(viewModel.videos) { video in
+                        VideoCardView(
+                            title: video.title,
+                            channelName: video.channelName,
+                            views: video.views,
+                            uploadedAgo: video.uploadedAgo,
+                            duration: video.duration
+                        )
+                    }
                     shortsSection
                 }
             }
+        }
+        .task {
+            await viewModel.load()
         }
     }
     
@@ -66,10 +91,10 @@ struct HomeView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(0..<5) { _ in
+                    ForEach(viewModel.shorts) { short in
                         ShortCardView(
-                            title: "Config 2022 Opening Keynote - Dylan Field",
-                            views: "166K views"
+                            title: short.title,
+                            views: short.views
                         )
                     }
                 }
@@ -81,5 +106,5 @@ struct HomeView: View {
 }
 
 #Preview {
-    HomeView()
+    HomeView(viewModel: AppDependencies().makeHomeViewModel())
 }
