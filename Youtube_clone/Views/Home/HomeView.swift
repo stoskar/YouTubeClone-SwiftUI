@@ -12,24 +12,46 @@ struct HomeView: View {
     
     private let categories = ["All", "Under 10 min", "Music", "Manga", "Gaming", "Live", "News"]
     @State private var selectedCategory = "All"
-    
+
+    @Environment(AppStore.self) private var store
+
+    /// Shortcut to this screen's slice of the app state.
+    private var state: HomeState { store.state.home }
+
     var body: some View {
         VStack(spacing: 0) {
             TopBarView(onProfileTapped: onProfileTapped)
             categoryChips
-            
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    VideoCardView(
-                        title: "Config 2022 Opening Keynote - Dylan Field",
-                        channelName: "Figma",
-                        views: "437K views",
-                        uploadedAgo: "7 days ago",
-                        duration: "12:40"
-                    )
+                    if state.isLoading && state.videos.isEmpty {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 32)
+                    }
+
+                    if let errorMessage = state.errorMessage {
+                        Text(errorMessage)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 16)
+                    }
+
+                    ForEach(state.videos) { video in
+                        VideoCardView(
+                            title: video.title,
+                            channelName: video.channelName,
+                            views: video.views,
+                            uploadedAgo: video.uploadedAgo,
+                            duration: video.duration
+                        )
+                    }
                     shortsSection
                 }
             }
+        }
+        .task {
+            store.dispatch(.home(.onAppear))
         }
     }
     
@@ -66,10 +88,10 @@ struct HomeView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(0..<5) { _ in
+                    ForEach(state.shorts) { short in
                         ShortCardView(
-                            title: "Config 2022 Opening Keynote - Dylan Field",
-                            views: "166K views"
+                            title: short.title,
+                            views: short.views
                         )
                     }
                 }
@@ -82,4 +104,5 @@ struct HomeView: View {
 
 #Preview {
     HomeView()
+        .environment(AppStore.makeAppStore())
 }
