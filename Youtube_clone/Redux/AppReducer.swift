@@ -22,6 +22,10 @@ func appReducer(state: inout AppState, action: AppAction, environment: AppEnviro
 
     case .accountShown(let isShowing):
         state.isShowingAccount = isShowing
+        if !isShowing {
+            // Closing Account also resets its inner navigation for next time.
+            state.account.isShowingSwitcher = false
+        }
         return .none
 
     case .videoOpened(let video):
@@ -54,6 +58,10 @@ func appReducer(state: inout AppState, action: AppAction, environment: AppEnviro
     case .library(let libraryAction):
         return libraryReducer(state: &state.library, action: libraryAction, environment: environment)
             .map(AppAction.library)
+
+    case .account(let accountAction):
+        return accountReducer(state: &state.account, action: accountAction, environment: environment)
+            .map(AppAction.account)
     }
 }
 

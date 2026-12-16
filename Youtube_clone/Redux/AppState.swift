@@ -19,4 +19,5 @@ struct AppState {
     var shorts = ShortsState()
     var subscriptions = SubscriptionsState()
     var library = LibraryState()
+    var account = AccountState()
 }

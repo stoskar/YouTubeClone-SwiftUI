@@ -18,4 +18,5 @@ enum AppAction {
     case shorts(ShortsAction)
     case subscriptions(SubscriptionsAction)
     case library(LibraryAction)
+    case account(AccountAction)
 }
