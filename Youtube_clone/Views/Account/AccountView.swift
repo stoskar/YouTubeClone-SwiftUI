@@ -10,7 +10,15 @@ import SwiftUI
 struct AccountView: View {
     var onCloseTapped: () -> Void = {}
 
-    @State private var showSwitcher = false
+    @State private var state: AccountViewState
+    @State private var presenter: AccountPresenter
+
+    init(onCloseTapped: @escaping () -> Void = {}) {
+        self.onCloseTapped = onCloseTapped
+        let state = AccountViewState()
+        _state = State(initialValue: state)
+        _presenter = State(initialValue: AccountPresenter(view: state))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -18,6 +26,12 @@ struct AccountView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    if let errorMessage = state.errorMessage {
+                        Text(errorMessage)
+                            .foregroundStyle(.secondary)
+                            .padding(16)
+                    }
+
                     profileSection
 
                     menuGroup {
@@ -54,8 +68,17 @@ struct AccountView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(isPresented: $showSwitcher) {
-            AccountSwitcherView()
+        .navigationDestination(isPresented: $state.isShowingSwitcher) {
+            if let user = state.user {
+                AccountSwitcherView(
+                    user: user,
+                    subscriberText: state.subscriberText,
+                    onCloseTapped: { presenter.didCloseSwitcher() }
+                )
+            }
+        }
+        .task {
+            await presenter.viewDidLoad()
         }
     }
 
@@ -82,7 +105,7 @@ struct AccountView: View {
 
     private var profileSection: some View {
         Button {
-            showSwitcher = true
+            presenter.didTapProfile()
         } label: {
             HStack(alignment: .top, spacing: 12) {
                 Circle()
@@ -90,11 +113,11 @@ struct AccountView: View {
                     .frame(width: 36, height: 36)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Kola Bear")
+                    Text(state.nameText)
                         .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(.primary)
 
-                    Text("@user-fb8pr4rj12")
+                    Text(state.handleText)
                         .font(.system(size: 15))
                         .foregroundStyle(.secondary)
 
