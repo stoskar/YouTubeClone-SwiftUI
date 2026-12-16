@@ -17,6 +17,25 @@ final class HomeViewModel {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
 
+    private(set) var selectedCategory = HomeViewModel.allCategory
+
+    static let allCategory = "All"
+
+    /// "All" first, then each category once, in the order the videos use them.
+    var categories: [String] {
+        var seen: Set<String> = []
+        let unique = videos.map(\.category).filter { seen.insert($0).inserted }
+        return [Self.allCategory] + unique
+    }
+
+    /// The feed the View shows: already filtered, so the View has no logic to do.
+    var filteredVideos: [Video] {
+        if selectedCategory == Self.allCategory {
+            return videos
+        }
+        return videos.filter { $0.category == selectedCategory }
+    }
+
     /// Navigation is state too: when this is set, the View shows the detail screen.
     var selectedVideo: Video?
 
@@ -42,6 +61,10 @@ final class HomeViewModel {
         } catch {
             errorMessage = "Could not load content: \(error.localizedDescription)"
         }
+    }
+
+    func selectCategory(_ category: String) {
+        selectedCategory = category
     }
 
     func selectVideo(_ video: Video) {
