@@ -8,29 +8,31 @@
 import SwiftUI
 
 struct MainTabView: View {
-    @State private var selectedTab: AppTab = .home
-    @State private var showAccount = false
+    @Environment(AppStore.self) private var store
 
     var body: some View {
         Group {
-            switch selectedTab {
+            switch store.state.selectedTab {
             case .home:
-                HomeView(onProfileTapped: { showAccount = true })
+                HomeView(onProfileTapped: { store.dispatch(.accountShown(true)) })
             case .shorts:
                 ShortsView()
             case .subscriptions:
-                SubscriptionsView(onProfileTapped: { showAccount = true })
+                SubscriptionsView(onProfileTapped: { store.dispatch(.accountShown(true)) })
             case .library:
-                LibraryView(onProfileTapped: { showAccount = true })
+                LibraryView(onProfileTapped: { store.dispatch(.accountShown(true)) })
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            CustomTabBar(selectedTab: $selectedTab, onCreateTapped: {})
+            CustomTabBar(
+                selectedTab: store.binding(get: \.selectedTab, send: AppAction.tabSelected),
+                onCreateTapped: {}
+            )
         }
-        .fullScreenCover(isPresented: $showAccount) {
+        .fullScreenCover(isPresented: store.binding(get: \.isShowingAccount, send: AppAction.accountShown)) {
             NavigationStack {
-                AccountView(onCloseTapped: { showAccount = false })
+                AccountView(onCloseTapped: { store.dispatch(.accountShown(false)) })
             }
         }
     }

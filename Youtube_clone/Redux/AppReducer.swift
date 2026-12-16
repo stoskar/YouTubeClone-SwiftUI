@@ -13,6 +13,14 @@ typealias AppStore = Store<AppState, AppAction, AppEnvironment>
 /// giving it only its own slice of the state.
 func appReducer(state: inout AppState, action: AppAction, environment: AppEnvironment) -> Effect<AppAction> {
     switch action {
+    case .tabSelected(let tab):
+        state.selectedTab = tab
+        return .none
+
+    case .accountShown(let isShowing):
+        state.isShowingAccount = isShowing
+        return .none
+
     case .home(let homeAction):
         return homeReducer(state: &state.home, action: homeAction, environment: environment)
             .map(AppAction.home)

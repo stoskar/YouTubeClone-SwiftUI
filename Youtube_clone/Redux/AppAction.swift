@@ -9,5 +9,8 @@ import Foundation
 
 /// Every action in the app. Feature actions are wrapped, e.g. .home(.onAppear).
 enum AppAction {
+    case tabSelected(AppTab)
+    case accountShown(Bool)
+
     case home(HomeAction)
 }
