@@ -10,14 +10,21 @@ import SwiftUI
 struct MainTabView: View {
     @State private var selectedTab: AppTab = .home
     @State private var showAccount = false
+    @State private var startShortID: String?
 
     var body: some View {
         Group {
             switch selectedTab {
             case .home:
-                HomeView(onProfileTapped: { showAccount = true })
+                HomeView(
+                    onProfileTapped: { showAccount = true },
+                    onShortTapped: { short in
+                        startShortID = short.id
+                        selectedTab = .shorts
+                    }
+                )
             case .shorts:
-                ShortsView()
+                ShortsView(startShortID: startShortID)
             case .subscriptions:
                 SubscriptionsView(onProfileTapped: { showAccount = true })
             case .library:
@@ -25,6 +32,11 @@ struct MainTabView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onChange(of: selectedTab) { _, newTab in
+            if newTab != .shorts {
+                startShortID = nil
+            }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             CustomTabBar(selectedTab: $selectedTab, onCreateTapped: {})
         }
