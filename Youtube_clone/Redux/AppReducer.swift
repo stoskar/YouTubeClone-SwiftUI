@@ -15,6 +15,9 @@ func appReducer(state: inout AppState, action: AppAction, environment: AppEnviro
     switch action {
     case .tabSelected(let tab):
         state.selectedTab = tab
+        if tab != .shorts {
+            state.shorts.startShortID = nil
+        }
         return .none
 
     case .accountShown(let isShowing):
@@ -27,6 +30,13 @@ func appReducer(state: inout AppState, action: AppAction, environment: AppEnviro
 
     case .videoClosed:
         state.presentedVideo = nil
+        return .none
+
+    // Cross-feature rule: one action updates two slices of state at once.
+    // This is easy in Redux because the root reducer sees the whole app state.
+    case .home(.shortTapped(let short)):
+        state.shorts.startShortID = short.id
+        state.selectedTab = .shorts
         return .none
 
     case .home(let homeAction):

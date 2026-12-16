@@ -42,6 +42,8 @@ enum HomeAction {
     case onAppear
     case feedLoaded(Result<HomeFeed, Error>)
     case categorySelected(String)
+    /// Handled by appReducer: it changes the tab and the Shorts state, not Home's.
+    case shortTapped(Short)
 }
 
 struct HomeFeed {
@@ -81,6 +83,9 @@ func homeReducer(state: inout HomeState, action: HomeAction, environment: AppEnv
 
     case .categorySelected(let category):
         state.selectedCategory = category
+        return .none
+
+    case .shortTapped:
         return .none
     }
 }

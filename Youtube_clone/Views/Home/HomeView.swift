@@ -89,7 +89,8 @@ struct HomeView: View {
                     ForEach(state.shorts) { short in
                         ShortCardView(
                             title: short.title,
-                            views: short.views
+                            views: short.views,
+                            onTapped: { store.dispatch(.home(.shortTapped(short))) }
                         )
                     }
                 }
