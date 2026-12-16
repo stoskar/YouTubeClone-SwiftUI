@@ -7,9 +7,10 @@
 
 import Foundation
 
-/// The contract a ViewModel depends on: "something that can give me videos".
+/// The contract a ViewModel depends on: "something that can give me videos and shorts".
 protocol VideoService {
     func fetchVideos() async throws -> [Video]
+    func fetchShorts() async throws -> [Short]
 }
 
 /// Fulfils the contract by reading the bundled mock JSON.
@@ -19,5 +20,9 @@ struct MockVideoService: VideoService {
 
     func fetchVideos() async throws -> [Video] {
         try loader.load("videos")
+    }
+
+    func fetchShorts() async throws -> [Short] {
+        try loader.load("shorts")
     }
 }
