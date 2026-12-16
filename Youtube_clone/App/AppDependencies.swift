@@ -12,9 +12,14 @@ import SwiftUI
 /// Swap DefaultVideoRepository for an API repository here and nothing else changes.
 struct AppDependencies {
     let videoRepository: VideoRepository
+    let channelRepository: ChannelRepository
 
-    init(videoRepository: VideoRepository = DefaultVideoRepository()) {
+    init(
+        videoRepository: VideoRepository = DefaultVideoRepository(),
+        channelRepository: ChannelRepository = DefaultChannelRepository()
+    ) {
         self.videoRepository = videoRepository
+        self.channelRepository = channelRepository
     }
 
     // MARK: - Use cases
