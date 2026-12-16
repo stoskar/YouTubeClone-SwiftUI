@@ -10,7 +10,9 @@ import SwiftUI
 struct AccountView: View {
     var onCloseTapped: () -> Void = {}
 
-    @State private var showSwitcher = false
+    @Environment(AppStore.self) private var store
+
+    private var state: AccountState { store.state.account }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -18,6 +20,12 @@ struct AccountView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    if let errorMessage = state.errorMessage {
+                        Text(errorMessage)
+                            .foregroundStyle(.secondary)
+                            .padding(16)
+                    }
+
                     profileSection
 
                     menuGroup {
@@ -54,8 +62,19 @@ struct AccountView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(isPresented: $showSwitcher) {
-            AccountSwitcherView()
+        .navigationDestination(
+            isPresented: store.binding(get: \.account.isShowingSwitcher, send: { .account(.switcherShown($0)) })
+        ) {
+            if let user = state.user {
+                AccountSwitcherView(
+                    user: user,
+                    subscriberText: state.subscriberText,
+                    onCloseTapped: { store.dispatch(.account(.switcherShown(false))) }
+                )
+            }
+        }
+        .task {
+            store.dispatch(.account(.onAppear))
         }
     }
 
@@ -82,7 +101,7 @@ struct AccountView: View {
 
     private var profileSection: some View {
         Button {
-            showSwitcher = true
+            store.dispatch(.account(.switcherShown(true)))
         } label: {
             HStack(alignment: .top, spacing: 12) {
                 Circle()
@@ -90,11 +109,11 @@ struct AccountView: View {
                     .frame(width: 36, height: 36)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Kola Bear")
+                    Text(state.nameText)
                         .font(.system(size: 17, weight: .medium))
                         .foregroundStyle(.primary)
 
-                    Text("@user-fb8pr4rj12")
+                    Text(state.handleText)
                         .font(.system(size: 15))
                         .foregroundStyle(.secondary)
 
@@ -164,5 +183,6 @@ struct AccountView: View {
 #Preview {
     NavigationStack {
         AccountView()
+            .environment(AppStore.makeAppStore())
     }
 }
