@@ -83,7 +83,9 @@ struct VideoDetailView: View {
             views: "437K views",
             uploadedAgo: "7 days ago",
             duration: "12:40",
-            category: "Design"
+            category: "Design",
+            uploadedToday: false,
+            watchProgress: 0.4
         )
     )
 }

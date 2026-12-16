@@ -15,4 +15,6 @@ struct Video: Codable, Identifiable {
     let uploadedAgo: String
     let duration: String
     let category: String
+    let uploadedToday: Bool
+    let watchProgress: Double
 }
