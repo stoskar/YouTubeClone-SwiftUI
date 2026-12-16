@@ -30,7 +30,10 @@ struct MainTabView: View {
             case .shorts:
                 ShortsView(viewModel: dependencies.makeShortsViewModel(startShortID: startShortID))
             case .subscriptions:
-                SubscriptionsView(onProfileTapped: { showAccount = true })
+                SubscriptionsView(
+                    viewModel: dependencies.makeSubscriptionsViewModel(),
+                    onProfileTapped: { showAccount = true }
+                )
             case .library:
                 LibraryView(onProfileTapped: { showAccount = true })
             }
