@@ -1,0 +1,27 @@
+[
+    {
+        "id": "c001",
+        "name": "Figma",
+        "hasNewVideos": true
+    },
+    {
+        "id": "c002",
+        "name": "Swift Studio",
+        "hasNewVideos": true
+    },
+    {
+        "id": "c003",
+        "name": "Code Corner",
+        "hasNewVideos": false
+    },
+    {
+        "id": "c004",
+        "name": "Pixel Lab",
+        "hasNewVideos": true
+    },
+    {
+        "id": "c005",
+        "name": "Dev Diaries",
+        "hasNewVideos": false
+    }
+]

@@ -12,4 +12,5 @@ import Foundation
 /// a test hands over fake services and checks the actions that come back.
 struct AppEnvironment {
     var videoService: VideoService = MockVideoService()
+    var channelService: ChannelService = MockChannelService()
 }
