@@ -13,13 +13,16 @@ import SwiftUI
 struct AppDependencies {
     let videoRepository: VideoRepository
     let channelRepository: ChannelRepository
+    let playlistRepository: PlaylistRepository
 
     init(
         videoRepository: VideoRepository = DefaultVideoRepository(),
-        channelRepository: ChannelRepository = DefaultChannelRepository()
+        channelRepository: ChannelRepository = DefaultChannelRepository(),
+        playlistRepository: PlaylistRepository = DefaultPlaylistRepository()
     ) {
         self.videoRepository = videoRepository
         self.channelRepository = channelRepository
+        self.playlistRepository = playlistRepository
     }
 
     // MARK: - Use cases
