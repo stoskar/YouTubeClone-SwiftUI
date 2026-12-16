@@ -9,9 +9,7 @@ import SwiftUI
 
 struct HomeView: View {
     var onProfileTapped: () -> Void = {}
-    
-    private let categories = ["All", "Under 10 min", "Music", "Manga", "Gaming", "Live", "News"]
-    @State private var selectedCategory = "All"
+
 
     // The view state is what SwiftUI draws; the Presenter is who it reports taps to.
     @State private var state: HomeViewState
@@ -70,9 +68,9 @@ struct HomeView: View {
                     .background(Color(.secondarySystemBackground))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                 
-                ForEach(categories, id: \.self) { category in
-                    CategoryChipView(title: category, isSelected: category == selectedCategory) {
-                        selectedCategory = category
+                ForEach(state.categories, id: \.self) { category in
+                    CategoryChipView(title: category, isSelected: category == state.selectedCategory) {
+                        presenter.didSelectCategory(category)
                     }
                 }
             }

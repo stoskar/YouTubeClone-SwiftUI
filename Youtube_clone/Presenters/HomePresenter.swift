@@ -12,6 +12,7 @@ import Foundation
 protocol HomeViewProtocol: AnyObject {
     func displayLoading(_ isLoading: Bool)
     func displayVideos(_ videos: [Video])
+    func displayCategories(_ categories: [String], selected: String)
     func displayShorts(_ shorts: [Short])
     func displayError(_ message: String?)
 }
@@ -24,6 +25,9 @@ final class HomePresenter {
     private let videoService: VideoService
 
     private var videos: [Video] = []
+    private var selectedCategory = HomePresenter.allCategory
+
+    static let allCategory = "All"
 
     init(view: HomeViewProtocol, videoService: VideoService = MockVideoService()) {
         self.view = view
@@ -42,11 +46,31 @@ final class HomePresenter {
             videos = try await loadedVideos
             let shorts = try await loadedShorts
 
-            view?.displayVideos(videos)
+            showFilteredFeed()
             view?.displayShorts(shorts)
             view?.displayError(nil)
         } catch {
             view?.displayError("Could not load content: \(error.localizedDescription)")
+        }
+    }
+
+    func didSelectCategory(_ category: String) {
+        selectedCategory = category
+        showFilteredFeed()
+    }
+
+    // MARK: - Presentation logic
+
+    /// Works out the chips and the filtered feed, then pushes both to the view.
+    private func showFilteredFeed() {
+        var seen: Set<String> = []
+        let unique = videos.map(\.category).filter { seen.insert($0).inserted }
+        view?.displayCategories([Self.allCategory] + unique, selected: selectedCategory)
+
+        if selectedCategory == Self.allCategory {
+            view?.displayVideos(videos)
+        } else {
+            view?.displayVideos(videos.filter { $0.category == selectedCategory })
         }
     }
 }
