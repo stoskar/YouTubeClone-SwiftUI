@@ -53,6 +53,13 @@ struct AppDependencies {
     func makeShortsViewModel(startShortID: String? = nil) -> ShortsViewModel {
         ShortsViewModel(startShortID: startShortID, fetchShorts: fetchShorts)
     }
+
+    func makeSubscriptionsViewModel() -> SubscriptionsViewModel {
+        SubscriptionsViewModel(
+            fetchSubscriptions: fetchSubscriptions,
+            filterSubscriptionVideos: filterSubscriptionVideos
+        )
+    }
 }
 
 extension EnvironmentValues {
