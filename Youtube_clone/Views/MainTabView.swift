@@ -52,7 +52,10 @@ struct MainTabView: View {
         }
         .fullScreenCover(isPresented: $showAccount) {
             NavigationStack {
-                AccountView(onCloseTapped: { showAccount = false })
+                AccountView(
+                    viewModel: dependencies.makeAccountViewModel(),
+                    onCloseTapped: { showAccount = false }
+                )
             }
         }
     }
