@@ -67,6 +67,10 @@ struct AppDependencies {
             filterSubscriptionVideos: filterSubscriptionVideos
         )
     }
+
+    func makeLibraryViewModel() -> LibraryViewModel {
+        LibraryViewModel(fetchLibrary: fetchLibrary)
+    }
 }
 
 extension EnvironmentValues {
