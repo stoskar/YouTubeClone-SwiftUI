@@ -54,6 +54,10 @@ struct AppDependencies {
         FetchLibraryUseCase(videoRepository: videoRepository, playlistRepository: playlistRepository)
     }
 
+    var fetchCurrentUser: FetchCurrentUserUseCase {
+        FetchCurrentUserUseCase(userRepository: userRepository)
+    }
+
     // MARK: - ViewModel factories
 
     func makeHomeViewModel() -> HomeViewModel {
@@ -73,6 +77,10 @@ struct AppDependencies {
 
     func makeLibraryViewModel() -> LibraryViewModel {
         LibraryViewModel(fetchLibrary: fetchLibrary)
+    }
+
+    func makeAccountViewModel() -> AccountViewModel {
+        AccountViewModel(fetchCurrentUser: fetchCurrentUser)
     }
 }
 
