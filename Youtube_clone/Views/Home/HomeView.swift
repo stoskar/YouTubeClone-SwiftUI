@@ -9,13 +9,19 @@ import SwiftUI
 
 struct HomeView: View {
     var onProfileTapped: () -> Void = {}
+    var onShortTapped: (Short) -> Void = { _ in }
 
     @State private var viewModel: HomeViewModel
 
     /// The view doesn't build its own ViewModel: it is handed one by AppDependencies.
-    init(viewModel: HomeViewModel, onProfileTapped: @escaping () -> Void = {}) {
+    init(
+        viewModel: HomeViewModel,
+        onProfileTapped: @escaping () -> Void = {},
+        onShortTapped: @escaping (Short) -> Void = { _ in }
+    ) {
         _viewModel = State(initialValue: viewModel)
         self.onProfileTapped = onProfileTapped
+        self.onShortTapped = onShortTapped
     }
 
     var body: some View {
@@ -95,7 +101,8 @@ struct HomeView: View {
                     ForEach(viewModel.shorts) { short in
                         ShortCardView(
                             title: short.title,
-                            views: short.views
+                            views: short.views,
+                            onTapped: { onShortTapped(short) }
                         )
                     }
                 }

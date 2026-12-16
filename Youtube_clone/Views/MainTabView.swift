@@ -10,6 +10,7 @@ import SwiftUI
 struct MainTabView: View {
     @State private var selectedTab: AppTab = .home
     @State private var showAccount = false
+    @State private var startShortID: String?
     @Environment(\.dependencies) private var dependencies
 
     var body: some View {
@@ -20,10 +21,14 @@ struct MainTabView: View {
                 // HomeView keeps the first one, so the extra copies are just dropped.
                 HomeView(
                     viewModel: dependencies.makeHomeViewModel(),
-                    onProfileTapped: { showAccount = true }
+                    onProfileTapped: { showAccount = true },
+                    onShortTapped: { short in
+                        startShortID = short.id
+                        selectedTab = .shorts
+                    }
                 )
             case .shorts:
-                ShortsView(viewModel: dependencies.makeShortsViewModel())
+                ShortsView(viewModel: dependencies.makeShortsViewModel(startShortID: startShortID))
             case .subscriptions:
                 SubscriptionsView(onProfileTapped: { showAccount = true })
             case .library:
@@ -31,6 +36,11 @@ struct MainTabView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onChange(of: selectedTab) { _, newTab in
+            if newTab != .shorts {
+                startShortID = nil
+            }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             CustomTabBar(selectedTab: $selectedTab, onCreateTapped: {})
         }
