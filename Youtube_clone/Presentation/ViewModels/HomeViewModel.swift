@@ -16,6 +16,7 @@ final class HomeViewModel {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
     private(set) var selectedCategory = FilterVideosByCategoryUseCase.allCategory
+    var selectedVideo: Video?
 
     private let fetchHomeFeed: FetchHomeFeedUseCase
     private let filterVideosByCategory: FilterVideosByCategoryUseCase
@@ -50,5 +51,13 @@ final class HomeViewModel {
 
     func selectCategory(_ category: String) {
         selectedCategory = category
+    }
+
+    func selectVideo(_ video: Video) {
+        selectedVideo = video
+    }
+
+    func closeVideo() {
+        selectedVideo = nil
     }
 }
