@@ -50,6 +50,10 @@ func appReducer(state: inout AppState, action: AppAction, environment: AppEnviro
     case .subscriptions(let subscriptionsAction):
         return subscriptionsReducer(state: &state.subscriptions, action: subscriptionsAction, environment: environment)
             .map(AppAction.subscriptions)
+
+    case .library(let libraryAction):
+        return libraryReducer(state: &state.library, action: libraryAction, environment: environment)
+            .map(AppAction.library)
     }
 }
 
