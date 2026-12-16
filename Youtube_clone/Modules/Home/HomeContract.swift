@@ -5,7 +5,7 @@
 //  Created by sachin on 16/12/26.
 //
 
-import Foundation
+import SwiftUI
 
 // One file listing every conversation inside the Home module.
 // Each arrow in VIPER is a protocol, so any piece can be swapped or faked in a test.
@@ -17,12 +17,16 @@ protocol HomeViewProtocol: AnyObject {
     func displayCategories(_ categories: [String], selected: String)
     func displayShorts(_ shorts: [Short])
     func displayError(_ message: String?)
+    func showVideoDetail(_ video: Video)
+    func hideVideoDetail()
 }
 
 /// View → Presenter: "this happened".
 protocol HomePresenterProtocol: AnyObject {
     func viewDidLoad() async
     func didSelectCategory(_ category: String)
+    func didSelectVideo(_ video: Video)
+    func didCloseVideo()
 }
 
 /// Presenter → Interactor: "go get data".
@@ -37,4 +41,8 @@ protocol HomeInteractorOutputProtocol: AnyObject {
 }
 
 /// Presenter → Router: "take the user somewhere else".
-protocol HomeRouterProtocol: AnyObject {}
+/// SwiftUI navigation is driven by state, so the Presenter tells the view *when* to show
+/// a screen and the Router builds *what* is shown.
+protocol HomeRouterProtocol: AnyObject {
+    func makeVideoDetailView(for video: Video, onClose: @escaping () -> Void) -> AnyView
+}

@@ -38,6 +38,14 @@ extension HomePresenter: HomePresenterProtocol {
         selectedCategory = category
         showFilteredFeed()
     }
+
+    func didSelectVideo(_ video: Video) {
+        view?.showVideoDetail(video)
+    }
+
+    func didCloseVideo() {
+        view?.hideVideoDetail()
+    }
 }
 
 // MARK: - Interactor → Presenter

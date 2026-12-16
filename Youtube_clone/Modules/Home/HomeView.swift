@@ -12,11 +12,18 @@ struct HomeView: View {
 
     @State private var state: HomeViewState
     private let presenter: HomePresenterProtocol
+    private let router: HomeRouterProtocol
 
     /// Called only by HomeRouter.createModule, which builds and connects the pieces.
-    init(state: HomeViewState, presenter: HomePresenterProtocol, onProfileTapped: @escaping () -> Void = {}) {
+    init(
+        state: HomeViewState,
+        presenter: HomePresenterProtocol,
+        router: HomeRouterProtocol,
+        onProfileTapped: @escaping () -> Void = {}
+    ) {
         _state = State(initialValue: state)
         self.presenter = presenter
+        self.router = router
         self.onProfileTapped = onProfileTapped
     }
 
@@ -45,7 +52,8 @@ struct HomeView: View {
                             channelName: video.channelName,
                             views: video.views,
                             uploadedAgo: video.uploadedAgo,
-                            duration: video.duration
+                            duration: video.duration,
+                            onTapped: { presenter.didSelectVideo(video) }
                         )
                     }
                     shortsSection
@@ -54,6 +62,9 @@ struct HomeView: View {
         }
         .task {
             await presenter.viewDidLoad()
+        }
+        .fullScreenCover(item: $state.selectedVideo) { video in
+            router.makeVideoDetailView(for: video, onClose: { presenter.didCloseVideo() })
         }
     }
     

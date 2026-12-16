@@ -18,6 +18,10 @@ final class HomeRouter: HomeRouterProtocol {
         let presenter = HomePresenter(view: state, interactor: interactor, router: router)
         interactor.presenter = presenter
 
-        return HomeView(state: state, presenter: presenter, onProfileTapped: onProfileTapped)
+        return HomeView(state: state, presenter: presenter, router: router, onProfileTapped: onProfileTapped)
+    }
+
+    func makeVideoDetailView(for video: Video, onClose: @escaping () -> Void) -> AnyView {
+        AnyView(VideoDetailView(video: video, onCloseTapped: onClose))
     }
 }
