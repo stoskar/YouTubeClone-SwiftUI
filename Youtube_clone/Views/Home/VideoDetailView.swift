@@ -82,7 +82,8 @@ struct VideoDetailView: View {
             channelName: "Figma",
             views: "437K views",
             uploadedAgo: "7 days ago",
-            duration: "12:40"
+            duration: "12:40",
+            category: "Design"
         )
     )
 }
