@@ -15,6 +15,8 @@ protocol HomeViewProtocol: AnyObject {
     func displayCategories(_ categories: [String], selected: String)
     func displayShorts(_ shorts: [Short])
     func displayError(_ message: String?)
+    func showVideoDetail(_ video: Video)
+    func hideVideoDetail()
 }
 
 /// A plain class: not @Observable. It keeps the data, decides what to show,
@@ -57,6 +59,14 @@ final class HomePresenter {
     func didSelectCategory(_ category: String) {
         selectedCategory = category
         showFilteredFeed()
+    }
+
+    func didSelectVideo(_ video: Video) {
+        view?.showVideoDetail(video)
+    }
+
+    func didCloseVideo() {
+        view?.hideVideoDetail()
     }
 
     // MARK: - Presentation logic

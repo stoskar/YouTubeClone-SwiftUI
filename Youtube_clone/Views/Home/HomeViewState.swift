@@ -19,6 +19,8 @@ final class HomeViewState: HomeViewProtocol {
     private(set) var categories: [String] = []
     private(set) var selectedCategory = ""
     private(set) var errorMessage: String?
+    /// Not private(set): SwiftUI's fullScreenCover needs a binding to it.
+    var selectedVideo: Video?
 
     func displayLoading(_ isLoading: Bool) {
         self.isLoading = isLoading
@@ -39,5 +41,13 @@ final class HomeViewState: HomeViewProtocol {
 
     func displayError(_ message: String?) {
         errorMessage = message
+    }
+
+    func showVideoDetail(_ video: Video) {
+        selectedVideo = video
+    }
+
+    func hideVideoDetail() {
+        selectedVideo = nil
     }
 }

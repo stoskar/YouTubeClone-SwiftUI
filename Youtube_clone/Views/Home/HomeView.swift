@@ -10,7 +10,6 @@ import SwiftUI
 struct HomeView: View {
     var onProfileTapped: () -> Void = {}
 
-
     // The view state is what SwiftUI draws; the Presenter is who it reports taps to.
     @State private var state: HomeViewState
     @State private var presenter: HomePresenter
@@ -47,7 +46,8 @@ struct HomeView: View {
                             channelName: video.channelName,
                             views: video.views,
                             uploadedAgo: video.uploadedAgo,
-                            duration: video.duration
+                            duration: video.duration,
+                            onTapped: { presenter.didSelectVideo(video) }
                         )
                     }
                     shortsSection
@@ -56,6 +56,9 @@ struct HomeView: View {
         }
         .task {
             await presenter.viewDidLoad()
+        }
+        .fullScreenCover(item: $state.selectedVideo) { video in
+            VideoDetailView(video: video, onCloseTapped: { presenter.didCloseVideo() })
         }
     }
     
