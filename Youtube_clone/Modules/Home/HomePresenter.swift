@@ -12,12 +12,14 @@ import Foundation
 final class HomePresenter {
     private weak var view: HomeViewProtocol?
     private let interactor: HomeInteractorInputProtocol
+    private let router: HomeRouterProtocol
 
     private var videos: [Video] = []
 
-    init(view: HomeViewProtocol, interactor: HomeInteractorInputProtocol) {
+    init(view: HomeViewProtocol, interactor: HomeInteractorInputProtocol, router: HomeRouterProtocol) {
         self.view = view
         self.interactor = interactor
+        self.router = router
     }
 }
 

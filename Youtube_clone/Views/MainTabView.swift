@@ -15,7 +15,7 @@ struct MainTabView: View {
         Group {
             switch selectedTab {
             case .home:
-                HomeView(onProfileTapped: { showAccount = true })
+                HomeRouter.createModule(onProfileTapped: { showAccount = true })
             case .shorts:
                 ShortsView()
             case .subscriptions:

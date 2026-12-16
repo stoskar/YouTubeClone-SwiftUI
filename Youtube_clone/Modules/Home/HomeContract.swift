@@ -33,3 +33,6 @@ protocol HomeInteractorOutputProtocol: AnyObject {
     func didFetchFeed(videos: [Video], shorts: [Short])
     func didFailToFetchFeed(_ error: Error)
 }
+
+/// Presenter → Router: "take the user somewhere else".
+protocol HomeRouterProtocol: AnyObject {}
