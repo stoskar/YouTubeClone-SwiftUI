@@ -27,6 +27,10 @@ struct AppDependencies {
         FilterVideosByCategoryUseCase()
     }
 
+    var fetchShorts: FetchShortsUseCase {
+        FetchShortsUseCase(videoRepository: videoRepository)
+    }
+
     // MARK: - ViewModel factories
 
     func makeHomeViewModel() -> HomeViewModel {
