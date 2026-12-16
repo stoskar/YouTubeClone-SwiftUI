@@ -17,7 +17,7 @@ struct MainTabView: View {
             case .home:
                 HomeRouter.createModule(onProfileTapped: { showAccount = true })
             case .shorts:
-                ShortsView()
+                ShortsRouter.createModule()
             case .subscriptions:
                 SubscriptionsView(onProfileTapped: { showAccount = true })
             case .library:
