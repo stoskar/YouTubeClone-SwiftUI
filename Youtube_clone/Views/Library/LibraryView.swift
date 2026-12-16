@@ -10,6 +10,7 @@ import SwiftUI
 struct LibraryView: View {
     var onProfileTapped: () -> Void = {}
 
+    @Environment(\.dependencies) private var dependencies
     @State private var viewModel: LibraryViewModel
 
     init(viewModel: LibraryViewModel, onProfileTapped: @escaping () -> Void = {}) {
@@ -40,7 +41,10 @@ struct LibraryView: View {
             await viewModel.load()
         }
         .fullScreenCover(item: $viewModel.selectedVideo) { video in
-            VideoDetailView(video: video, onCloseTapped: { viewModel.closeVideo() })
+            VideoDetailView(
+                viewModel: dependencies.makeVideoDetailViewModel(video: video),
+                onCloseTapped: { viewModel.closeVideo() }
+            )
         }
     }
 

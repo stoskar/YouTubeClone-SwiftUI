@@ -11,6 +11,7 @@ struct HomeView: View {
     var onProfileTapped: () -> Void = {}
     var onShortTapped: (Short) -> Void = { _ in }
 
+    @Environment(\.dependencies) private var dependencies
     @State private var viewModel: HomeViewModel
 
     /// The view doesn't build its own ViewModel: it is handed one by AppDependencies.
@@ -61,7 +62,10 @@ struct HomeView: View {
             await viewModel.load()
         }
         .fullScreenCover(item: $viewModel.selectedVideo) { video in
-            VideoDetailView(video: video, onCloseTapped: { viewModel.closeVideo() })
+            VideoDetailView(
+                viewModel: dependencies.makeVideoDetailViewModel(video: video),
+                onCloseTapped: { viewModel.closeVideo() }
+            )
         }
     }
     

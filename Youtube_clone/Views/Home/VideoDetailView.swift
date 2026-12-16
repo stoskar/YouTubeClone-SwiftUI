@@ -8,8 +8,16 @@
 import SwiftUI
 
 struct VideoDetailView: View {
-    let video: Video
     var onCloseTapped: () -> Void = {}
+
+    @State private var viewModel: VideoDetailViewModel
+
+    private var video: Video { viewModel.video }
+
+    init(viewModel: VideoDetailViewModel, onCloseTapped: @escaping () -> Void = {}) {
+        _viewModel = State(initialValue: viewModel)
+        self.onCloseTapped = onCloseTapped
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -21,7 +29,7 @@ struct VideoDetailView: View {
                         Text(video.title)
                             .font(.system(size: 18, weight: .semibold))
 
-                        Text("\(video.views) · \(video.uploadedAgo)")
+                        Text(viewModel.metadataText)
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                     }
@@ -31,6 +39,9 @@ struct VideoDetailView: View {
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+        .task {
+            await viewModel.load()
         }
     }
 
@@ -70,12 +81,22 @@ struct VideoDetailView: View {
                 .font(.system(size: 15, weight: .medium))
 
             Spacer()
+
+            Button(viewModel.subscribeButtonTitle) {
+                viewModel.toggleSubscribe()
+            }
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(viewModel.isSubscribed ? Color.primary : Color(.systemBackground))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(viewModel.isSubscribed ? Color(.secondarySystemBackground) : Color.primary)
+            .clipShape(Capsule())
         }
     }
 }
 
 #Preview {
-    VideoDetailView(
+    VideoDetailView(viewModel: AppDependencies().makeVideoDetailViewModel(
         video: Video(
             id: "v001",
             title: "Config 2022 Opening Keynote - Dylan Field",
@@ -87,5 +108,5 @@ struct VideoDetailView: View {
             uploadedToday: false,
             watchProgress: 0.4
         )
-    )
+    ))
 }

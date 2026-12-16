@@ -58,6 +58,10 @@ struct AppDependencies {
         FetchCurrentUserUseCase(userRepository: userRepository)
     }
 
+    var checkSubscription: CheckSubscriptionUseCase {
+        CheckSubscriptionUseCase(channelRepository: channelRepository)
+    }
+
     // MARK: - ViewModel factories
 
     func makeHomeViewModel() -> HomeViewModel {
@@ -81,6 +85,10 @@ struct AppDependencies {
 
     func makeAccountViewModel() -> AccountViewModel {
         AccountViewModel(fetchCurrentUser: fetchCurrentUser)
+    }
+
+    func makeVideoDetailViewModel(video: Video) -> VideoDetailViewModel {
+        VideoDetailViewModel(video: video, checkSubscription: checkSubscription)
     }
 }
 

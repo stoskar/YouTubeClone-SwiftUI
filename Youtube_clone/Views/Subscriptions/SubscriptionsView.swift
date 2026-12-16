@@ -10,6 +10,7 @@ import SwiftUI
 struct SubscriptionsView: View {
     var onProfileTapped: () -> Void = {}
 
+    @Environment(\.dependencies) private var dependencies
     @State private var viewModel: SubscriptionsViewModel
 
     init(viewModel: SubscriptionsViewModel, onProfileTapped: @escaping () -> Void = {}) {
@@ -54,7 +55,10 @@ struct SubscriptionsView: View {
             await viewModel.load()
         }
         .fullScreenCover(item: $viewModel.selectedVideo) { video in
-            VideoDetailView(video: video, onCloseTapped: { viewModel.closeVideo() })
+            VideoDetailView(
+                viewModel: dependencies.makeVideoDetailViewModel(video: video),
+                onCloseTapped: { viewModel.closeVideo() }
+            )
         }
     }
 
