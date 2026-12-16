@@ -8,25 +8,49 @@
 import SwiftUI
 
 struct ShortsView: View {
+    @Environment(AppStore.self) private var store
+
+    private var state: ShortsState { store.state.shorts }
+
     var body: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             Color.black
                 .ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                topBar
-                Spacer()
-
-                HStack(alignment: .bottom, spacing: 12) {
-                    videoInfo
-                    Spacer()
-                    actionColumn
+            ScrollView(.vertical, showsIndicators: false) {
+                LazyVStack(spacing: 0) {
+                    ForEach(state.orderedShorts) { short in
+                        ShortPageView(
+                            short: short,
+                            likeText: state.likeText(for: short),
+                            commentText: state.commentText(for: short),
+                            isLiked: state.isLiked(short),
+                            isDisliked: state.isDisliked(short),
+                            isSubscribed: state.isSubscribed(short),
+                            onLikeTapped: { store.dispatch(.shorts(.likeTapped(short))) },
+                            onDislikeTapped: { store.dispatch(.shorts(.dislikeTapped(short))) },
+                            onSubscribeTapped: { store.dispatch(.shorts(.subscribeTapped(short))) }
+                        )
+                        .containerRelativeFrame([.horizontal, .vertical])
+                    }
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 12)
+                .scrollTargetLayout()
             }
+            .scrollTargetBehavior(.paging)
+
+            if let errorMessage = state.errorMessage {
+                Text(errorMessage)
+                    .foregroundStyle(.white)
+                    .padding(16)
+                    .frame(maxHeight: .infinity)
+            }
+
+            topBar
         }
         .foregroundStyle(.white)
+        .task {
+            store.dispatch(.shorts(.onAppear))
+        }
     }
 
     private var topBar: some View {
@@ -41,52 +65,9 @@ struct ShortsView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
     }
-
-    private var videoInfo: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(.gray)
-                    .frame(width: 32, height: 32)
-
-                Text("@stevenhechinese")
-                    .font(.system(size: 14, weight: .medium))
-
-                Text("Subscribe")
-                    .font(.system(size: 14, weight: .medium))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(.red)
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
-            }
-
-            Text("How ASIANS Pack Lunch Steven He")
-                .font(.system(size: 15))
-                .lineLimit(2)
-
-            HStack(spacing: 8) {
-                Image(systemName: "music.note")
-                Text("Original Sound")
-            }
-            .font(.system(size: 13))
-        }
-    }
-
-    private var actionColumn: some View {
-        VStack(spacing: 20) {
-            ShortsActionButton(systemName: "hand.thumbsup.fill", label: "24K")
-            ShortsActionButton(systemName: "hand.thumbsdown.fill", label: "Dislike")
-            ShortsActionButton(systemName: "text.bubble.fill", label: "106")
-            ShortsActionButton(systemName: "arrowshape.turn.up.right.fill", label: "Share")
-            ShortsActionButton(systemName: "arrow.triangle.2.circlepath", label: "Remix")
-
-            RoundedRectangle(cornerRadius: 6)
-                .fill(.gray)
-                .frame(width: 40, height: 40)
-        }
-    }
 }
 
 #Preview {
     ShortsView()
+        .environment(AppStore.makeAppStore())
 }
