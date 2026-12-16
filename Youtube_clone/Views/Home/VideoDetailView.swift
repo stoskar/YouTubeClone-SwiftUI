@@ -11,6 +11,19 @@ struct VideoDetailView: View {
     let video: Video
     var onCloseTapped: () -> Void = {}
 
+    @State private var state: VideoDetailViewState
+    @State private var presenter: VideoDetailPresenter
+
+    init(video: Video, onCloseTapped: @escaping () -> Void = {}) {
+        self.video = video
+        self.onCloseTapped = onCloseTapped
+        let state = VideoDetailViewState()
+        let presenter = VideoDetailPresenter(view: state, video: video)
+        presenter.prepareView()
+        _state = State(initialValue: state)
+        _presenter = State(initialValue: presenter)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             player
@@ -21,7 +34,7 @@ struct VideoDetailView: View {
                         Text(video.title)
                             .font(.system(size: 18, weight: .semibold))
 
-                        Text("\(video.views) · \(video.uploadedAgo)")
+                        Text(state.metadataText)
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                     }
@@ -31,6 +44,9 @@ struct VideoDetailView: View {
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+        .task {
+            await presenter.viewDidLoad()
         }
     }
 
@@ -70,6 +86,16 @@ struct VideoDetailView: View {
                 .font(.system(size: 15, weight: .medium))
 
             Spacer()
+
+            Button(state.subscribeButtonTitle) {
+                presenter.didTapSubscribe()
+            }
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(state.isSubscribed ? Color.primary : Color(.systemBackground))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(state.isSubscribed ? Color(.secondarySystemBackground) : Color.primary)
+            .clipShape(Capsule())
         }
     }
 }
