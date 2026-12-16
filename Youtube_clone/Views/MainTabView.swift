@@ -28,7 +28,7 @@ struct MainTabView: View {
             case .subscriptions:
                 SubscriptionsRouter.createModule(onProfileTapped: { showAccount = true })
             case .library:
-                LibraryView(onProfileTapped: { showAccount = true })
+                LibraryRouter.createModule(onProfileTapped: { showAccount = true })
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
