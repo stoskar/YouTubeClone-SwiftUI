@@ -13,4 +13,5 @@ import Foundation
 struct AppEnvironment {
     var videoService: VideoService = MockVideoService()
     var channelService: ChannelService = MockChannelService()
+    var playlistService: PlaylistService = MockPlaylistService()
 }
