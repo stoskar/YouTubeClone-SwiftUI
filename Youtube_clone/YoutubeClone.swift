@@ -13,6 +13,7 @@ import SwiftUI
                     MainTabView()
                 }
             }
+            .environment(\.dependencies, AppDependencies())
             .task {
                 try? await Task.sleep(for: .seconds(1.5))
                 withAnimation(.easeOut(duration: 0.4)) {

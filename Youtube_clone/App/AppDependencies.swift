@@ -1,0 +1,37 @@
+//
+//  AppDependencies.swift
+//  Youtube_clone
+//
+//  Created by sachin on 16/12/26.
+//
+
+import SwiftUI
+
+/// Composition root: the ONE place that knows every concrete type.
+/// It builds Data → Domain → Presentation and hands ViewModels to the views.
+/// Swap DefaultVideoRepository for an API repository here and nothing else changes.
+struct AppDependencies {
+    let videoRepository: VideoRepository
+
+    init(videoRepository: VideoRepository = DefaultVideoRepository()) {
+        self.videoRepository = videoRepository
+    }
+
+    // MARK: - Use cases
+
+    var fetchHomeFeed: FetchHomeFeedUseCase {
+        FetchHomeFeedUseCase(videoRepository: videoRepository)
+    }
+
+    // MARK: - ViewModel factories
+
+    func makeHomeViewModel() -> HomeViewModel {
+        HomeViewModel(fetchHomeFeed: fetchHomeFeed)
+    }
+}
+
+extension EnvironmentValues {
+    /// Lets any view read the container with @Environment(\.dependencies).
+    /// The default value also makes #Preview work without extra setup.
+    @Entry var dependencies = AppDependencies()
+}
