@@ -30,7 +30,7 @@ struct AppDependencies {
     // MARK: - ViewModel factories
 
     func makeHomeViewModel() -> HomeViewModel {
-        HomeViewModel(fetchHomeFeed: fetchHomeFeed)
+        HomeViewModel(fetchHomeFeed: fetchHomeFeed, filterVideosByCategory: filterVideosByCategory)
     }
 }
 

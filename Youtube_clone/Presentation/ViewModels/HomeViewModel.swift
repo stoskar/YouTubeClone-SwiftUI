@@ -15,12 +15,23 @@ final class HomeViewModel {
     private(set) var shorts: [Short] = []
     private(set) var isLoading = false
     private(set) var errorMessage: String?
+    private(set) var selectedCategory = FilterVideosByCategoryUseCase.allCategory
 
     private let fetchHomeFeed: FetchHomeFeedUseCase
+    private let filterVideosByCategory: FilterVideosByCategoryUseCase
 
-    /// No default value: AppDependencies (the composition root) builds and passes it.
-    init(fetchHomeFeed: FetchHomeFeedUseCase) {
+    /// No default values: AppDependencies (the composition root) builds and passes them.
+    init(fetchHomeFeed: FetchHomeFeedUseCase, filterVideosByCategory: FilterVideosByCategoryUseCase) {
         self.fetchHomeFeed = fetchHomeFeed
+        self.filterVideosByCategory = filterVideosByCategory
+    }
+
+    var categories: [String] {
+        filterVideosByCategory.categories(in: videos)
+    }
+
+    var filteredVideos: [Video] {
+        filterVideosByCategory.execute(videos, category: selectedCategory)
     }
 
     func load() async {
@@ -35,5 +46,9 @@ final class HomeViewModel {
         } catch {
             errorMessage = "Could not load content: \(error.localizedDescription)"
         }
+    }
+
+    func selectCategory(_ category: String) {
+        selectedCategory = category
     }
 }
