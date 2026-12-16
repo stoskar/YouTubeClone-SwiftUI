@@ -11,6 +11,10 @@ struct VideoDetailView: View {
     let video: Video
     var onCloseTapped: () -> Void = {}
 
+    @Environment(AppStore.self) private var store
+
+    private var state: VideoDetailState { store.state.videoDetail }
+
     var body: some View {
         VStack(spacing: 0) {
             player
@@ -31,6 +35,9 @@ struct VideoDetailView: View {
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+        .task {
+            store.dispatch(.videoDetail(.onAppear(video)))
         }
     }
 
@@ -70,6 +77,16 @@ struct VideoDetailView: View {
                 .font(.system(size: 15, weight: .medium))
 
             Spacer()
+
+            Button(state.subscribeButtonTitle) {
+                store.dispatch(.videoDetail(.subscribeTapped))
+            }
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(state.isSubscribed ? Color.primary : Color(.systemBackground))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(state.isSubscribed ? Color(.secondarySystemBackground) : Color.primary)
+            .clipShape(Capsule())
         }
     }
 }
@@ -88,4 +105,5 @@ struct VideoDetailView: View {
             watchProgress: 0.4
         )
     )
+    .environment(AppStore.makeAppStore())
 }

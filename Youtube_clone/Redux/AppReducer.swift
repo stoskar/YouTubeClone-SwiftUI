@@ -30,6 +30,7 @@ func appReducer(state: inout AppState, action: AppAction, environment: AppEnviro
 
     case .videoOpened(let video):
         state.presentedVideo = video
+        state.videoDetail = VideoDetailState()
         return .none
 
     case .videoClosed:
@@ -62,6 +63,10 @@ func appReducer(state: inout AppState, action: AppAction, environment: AppEnviro
     case .account(let accountAction):
         return accountReducer(state: &state.account, action: accountAction, environment: environment)
             .map(AppAction.account)
+
+    case .videoDetail(let videoDetailAction):
+        return videoDetailReducer(state: &state.videoDetail, action: videoDetailAction, environment: environment)
+            .map(AppAction.videoDetail)
     }
 }
 

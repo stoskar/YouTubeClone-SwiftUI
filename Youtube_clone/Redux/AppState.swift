@@ -20,4 +20,5 @@ struct AppState {
     var subscriptions = SubscriptionsState()
     var library = LibraryState()
     var account = AccountState()
+    var videoDetail = VideoDetailState()
 }

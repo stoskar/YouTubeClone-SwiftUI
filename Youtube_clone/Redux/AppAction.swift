@@ -19,4 +19,5 @@ enum AppAction {
     case subscriptions(SubscriptionsAction)
     case library(LibraryAction)
     case account(AccountAction)
+    case videoDetail(VideoDetailAction)
 }
