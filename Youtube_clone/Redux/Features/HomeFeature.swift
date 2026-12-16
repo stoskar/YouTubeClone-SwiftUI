@@ -15,6 +15,24 @@ struct HomeState {
     var shorts: [Short] = []
     var isLoading = false
     var errorMessage: String?
+    var selectedCategory = HomeState.allCategory
+
+    static let allCategory = "All"
+
+    // Selectors: values worked out from the state, never stored twice.
+
+    var categories: [String] {
+        var seen: Set<String> = []
+        let unique = videos.map(\.category).filter { seen.insert($0).inserted }
+        return [Self.allCategory] + unique
+    }
+
+    var filteredVideos: [Video] {
+        if selectedCategory == Self.allCategory {
+            return videos
+        }
+        return videos.filter { $0.category == selectedCategory }
+    }
 }
 
 // MARK: - Actions
@@ -23,6 +41,7 @@ struct HomeState {
 enum HomeAction {
     case onAppear
     case feedLoaded(Result<HomeFeed, Error>)
+    case categorySelected(String)
 }
 
 struct HomeFeed {
@@ -58,6 +77,10 @@ func homeReducer(state: inout HomeState, action: HomeAction, environment: AppEnv
     case .feedLoaded(.failure(let error)):
         state.isLoading = false
         state.errorMessage = "Could not load content: \(error.localizedDescription)"
+        return .none
+
+    case .categorySelected(let category):
+        state.selectedCategory = category
         return .none
     }
 }
