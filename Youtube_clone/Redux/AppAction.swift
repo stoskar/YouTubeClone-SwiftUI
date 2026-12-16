@@ -1,0 +1,13 @@
+//
+//  AppAction.swift
+//  Youtube_clone
+//
+//  Created by sachin on 16/12/26.
+//
+
+import Foundation
+
+/// Every action in the app. Feature actions are wrapped, e.g. .home(.onAppear).
+enum AppAction {
+    case home(HomeAction)
+}
