@@ -14,6 +14,7 @@ import Foundation
 protocol HomeViewProtocol: AnyObject {
     func displayLoading(_ isLoading: Bool)
     func displayVideos(_ videos: [Video])
+    func displayCategories(_ categories: [String], selected: String)
     func displayShorts(_ shorts: [Short])
     func displayError(_ message: String?)
 }
@@ -21,6 +22,7 @@ protocol HomeViewProtocol: AnyObject {
 /// View → Presenter: "this happened".
 protocol HomePresenterProtocol: AnyObject {
     func viewDidLoad() async
+    func didSelectCategory(_ category: String)
 }
 
 /// Presenter → Interactor: "go get data".

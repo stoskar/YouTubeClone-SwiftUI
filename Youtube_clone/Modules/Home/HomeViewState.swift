@@ -15,6 +15,8 @@ final class HomeViewState: HomeViewProtocol {
     private(set) var isLoading = false
     private(set) var videos: [Video] = []
     private(set) var shorts: [Short] = []
+    private(set) var categories: [String] = []
+    private(set) var selectedCategory = ""
     private(set) var errorMessage: String?
 
     func displayLoading(_ isLoading: Bool) {
@@ -23,6 +25,11 @@ final class HomeViewState: HomeViewProtocol {
 
     func displayVideos(_ videos: [Video]) {
         self.videos = videos
+    }
+
+    func displayCategories(_ categories: [String], selected: String) {
+        self.categories = categories
+        selectedCategory = selected
     }
 
     func displayShorts(_ shorts: [Short]) {
