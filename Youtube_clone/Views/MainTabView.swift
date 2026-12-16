@@ -42,7 +42,7 @@ struct MainTabView: View {
         }
         .fullScreenCover(isPresented: $showAccount) {
             NavigationStack {
-                AccountView(onCloseTapped: { showAccount = false })
+                AccountRouter.createModule(onCloseTapped: { showAccount = false })
             }
         }
     }
