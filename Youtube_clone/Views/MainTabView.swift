@@ -24,6 +24,9 @@ struct MainTabView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .fullScreenCover(item: store.binding(get: \.presentedVideo, send: { _ in AppAction.videoClosed })) { video in
+            VideoDetailView(video: video, onCloseTapped: { store.dispatch(.videoClosed) })
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             CustomTabBar(
                 selectedTab: store.binding(get: \.selectedTab, send: AppAction.tabSelected),

@@ -21,6 +21,14 @@ func appReducer(state: inout AppState, action: AppAction, environment: AppEnviro
         state.isShowingAccount = isShowing
         return .none
 
+    case .videoOpened(let video):
+        state.presentedVideo = video
+        return .none
+
+    case .videoClosed:
+        state.presentedVideo = nil
+        return .none
+
     case .home(let homeAction):
         return homeReducer(state: &state.home, action: homeAction, environment: environment)
             .map(AppAction.home)

@@ -40,7 +40,8 @@ struct HomeView: View {
                             channelName: video.channelName,
                             views: video.views,
                             uploadedAgo: video.uploadedAgo,
-                            duration: video.duration
+                            duration: video.duration,
+                            onTapped: { store.dispatch(.videoOpened(video)) }
                         )
                     }
                     shortsSection

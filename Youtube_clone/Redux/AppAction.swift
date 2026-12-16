@@ -11,6 +11,8 @@ import Foundation
 enum AppAction {
     case tabSelected(AppTab)
     case accountShown(Bool)
+    case videoOpened(Video)
+    case videoClosed
 
     case home(HomeAction)
 }
