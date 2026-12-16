@@ -13,6 +13,7 @@ import Observation
 @Observable
 final class HomeViewModel {
     private(set) var videos: [Video] = []
+    private(set) var shorts: [Short] = []
     private(set) var isLoading = false
     private(set) var errorMessage: String?
 
@@ -29,10 +30,14 @@ final class HomeViewModel {
         defer { isLoading = false }
 
         do {
-            videos = try await videoService.fetchVideos()
+            // async let starts both requests at the same time, then waits for both.
+            async let loadedVideos = videoService.fetchVideos()
+            async let loadedShorts = videoService.fetchShorts()
+            videos = try await loadedVideos
+            shorts = try await loadedShorts
             errorMessage = nil
         } catch {
-            errorMessage = "Could not load videos: \(error.localizedDescription)"
+            errorMessage = "Could not load content: \(error.localizedDescription)"
         }
     }
 }

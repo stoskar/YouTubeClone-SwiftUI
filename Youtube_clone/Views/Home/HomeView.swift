@@ -85,10 +85,10 @@ struct HomeView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(0..<5) { _ in
+                    ForEach(viewModel.shorts) { short in
                         ShortCardView(
-                            title: "Config 2022 Opening Keynote - Dylan Field",
-                            views: "166K views"
+                            title: short.title,
+                            views: short.views
                         )
                     }
                 }
