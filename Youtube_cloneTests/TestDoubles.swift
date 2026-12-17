@@ -65,6 +65,7 @@ struct FakeUserService: UserService {
 enum TestData {
     static func video(
         id: String,
+        title: String? = nil,
         channelName: String = "Figma",
         category: String = "Design",
         uploadedToday: Bool = false,
@@ -72,7 +73,7 @@ enum TestData {
     ) -> Video {
         Video(
             id: id,
-            title: "Video \(id)",
+            title: title ?? "Video \(id)",
             channelName: channelName,
             views: "1K views",
             uploadedAgo: "1 day ago",
