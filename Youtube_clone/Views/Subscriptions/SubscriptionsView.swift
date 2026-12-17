@@ -55,6 +55,9 @@ struct SubscriptionsView: View {
         .fullScreenCover(item: $viewModel.selectedVideo) { video in
             VideoDetailView(video: video, onCloseTapped: { viewModel.closeVideo() })
         }
+        .fullScreenCover(item: $viewModel.selectedChannel) { channel in
+            ChannelView(channelName: channel.name, onBackTapped: { viewModel.closeChannel() })
+        }
     }
 
     private var channelsRow: some View {
@@ -62,7 +65,11 @@ struct SubscriptionsView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 16) {
                     ForEach(viewModel.channels) { channel in
-                        ChannelAvatarView(name: channel.name, hasNewVideos: channel.hasNewVideos)
+                        ChannelAvatarView(
+                            name: channel.name,
+                            hasNewVideos: channel.hasNewVideos,
+                            onTapped: { viewModel.selectChannel(channel) }
+                        )
                     }
                 }
                 .padding(.horizontal, 16)

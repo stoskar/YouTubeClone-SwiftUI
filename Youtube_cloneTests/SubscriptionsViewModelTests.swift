@@ -67,4 +67,15 @@ struct SubscriptionsViewModelTests {
         #expect(viewModel.errorMessage != nil)
         #expect(!viewModel.showsEmptyState)
     }
+
+    @Test func selectAndCloseChannel() async {
+        let viewModel = await loadedViewModel()
+        let channel = TestData.channel(name: "Figma")
+
+        viewModel.selectChannel(channel)
+        #expect(viewModel.selectedChannel?.name == "Figma")
+
+        viewModel.closeChannel()
+        #expect(viewModel.selectedChannel == nil)
+    }
 }

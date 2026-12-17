@@ -26,6 +26,9 @@ final class SubscriptionsViewModel {
     private(set) var errorMessage: String?
     var selectedVideo: Video?
 
+    /// When set, the View shows that channel's page.
+    var selectedChannel: Channel?
+
     private let videoService: VideoService
     private let channelService: ChannelService
 
@@ -82,5 +85,13 @@ final class SubscriptionsViewModel {
 
     func closeVideo() {
         selectedVideo = nil
+    }
+
+    func selectChannel(_ channel: Channel) {
+        selectedChannel = channel
+    }
+
+    func closeChannel() {
+        selectedChannel = nil
     }
 }
