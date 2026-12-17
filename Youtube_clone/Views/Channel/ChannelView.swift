@@ -10,6 +10,14 @@ import SwiftUI
 struct ChannelView: View {
     var onBackTapped: () -> Void = {}
 
+    @State private var viewModel: ChannelViewModel
+
+    /// The ViewModel needs the channel name from outside, so it's created here.
+    init(channelName: String, onBackTapped: @escaping () -> Void = {}) {
+        self.onBackTapped = onBackTapped
+        _viewModel = State(initialValue: ChannelViewModel(channelName: channelName))
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -20,6 +28,7 @@ struct ChannelView: View {
             }
         }
         .overlay(alignment: .topLeading) { backButton }
+        .task { await viewModel.load() }
     }
 
     // Flat colour stand-in for channel art
@@ -36,9 +45,9 @@ struct ChannelView: View {
                 .frame(width: 72, height: 72)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Figma")
+                Text(viewModel.channelName)
                     .font(.title2.bold())
-                Text("@figma · 3 videos")
+                Text("\(viewModel.handle) · \(viewModel.videoCountText)")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -47,13 +56,14 @@ struct ChannelView: View {
     }
 
     private var subscribeButton: some View {
-        Button {} label: {
-            Text("Subscribe")
+        Button { viewModel.toggleSubscribe() } label: {
+            Text(viewModel.subscribeButtonTitle)
                 .font(.system(size: 14, weight: .semibold))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
-                .foregroundStyle(Color(.systemBackground))
-                .background(Color.primary)
+                // Same colours as video detail: grey once subscribed, solid before.
+                .foregroundStyle(viewModel.isSubscribed ? Color.primary : Color(.systemBackground))
+                .background(viewModel.isSubscribed ? Color(.secondarySystemBackground) : Color.primary)
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -66,13 +76,22 @@ struct ChannelView: View {
                 .font(.headline)
                 .padding(.horizontal, 16)
 
-            ForEach(0..<3, id: \.self) { _ in
+            if viewModel.isLoading {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+            } else if let errorMessage = viewModel.errorMessage {
+                Text(errorMessage)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+            }
+
+            ForEach(viewModel.videos) { video in
                 VideoCardView(
-                    title: "Channel video",
-                    channelName: "Figma",
-                    views: "1K views",
-                    uploadedAgo: "1 day ago",
-                    duration: "10:00"
+                    title: video.title,
+                    channelName: video.channelName,
+                    views: video.views,
+                    uploadedAgo: video.uploadedAgo,
+                    duration: video.duration
                 )
             }
         }
@@ -92,5 +111,5 @@ struct ChannelView: View {
 }
 
 #Preview {
-    ChannelView()
+    ChannelView(channelName: "Figma")
 }
