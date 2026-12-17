@@ -170,6 +170,27 @@ struct SearchViewModelTests {
         #expect(viewModel.recentSearches == [recents[1]])
     }
 
+    // MARK: - Opening a result
+
+    @Test func selectingAResultOpensItAndRemembersTheSearch() async {
+        let viewModel = await loadedViewModel()
+        await type("figma", into: viewModel)
+
+        viewModel.selectVideo(videos[0])
+
+        #expect(viewModel.selectedVideo?.id == "a")
+        #expect(viewModel.recentSearches.first == "figma")
+    }
+
+    @Test func closingTheVideoClearsTheSelection() async {
+        let viewModel = await loadedViewModel()
+        viewModel.selectVideo(videos[0])
+
+        viewModel.closeVideo()
+
+        #expect(viewModel.selectedVideo == nil)
+    }
+
     // MARK: - Loading
 
     @Test func failedLoadShowsError() async {

@@ -25,6 +25,9 @@ final class SearchViewModel {
 
     private static let maxRecents = 10
 
+    /// Navigation is state too: when this is set, the View shows the detail screen.
+    var selectedVideo: Video?
+
     private let videoService: VideoService
     private let debounce: Duration
 
@@ -108,6 +111,16 @@ final class SearchViewModel {
 
     /// Swipe-to-delete. (`remove(atOffsets:)` lives in SwiftUI, which a ViewModel doesn't import,
     /// so remove from the highest index down to keep the lower ones valid.)
+    /// Opening a result also remembers the search: acting on a search is what makes it count.
+    func selectVideo(_ video: Video) {
+        remember(searchedQuery)
+        selectedVideo = video
+    }
+
+    func closeVideo() {
+        selectedVideo = nil
+    }
+
     func removeRecents(at offsets: IndexSet) {
         for index in offsets.sorted(by: >) {
             recentSearches.remove(at: index)

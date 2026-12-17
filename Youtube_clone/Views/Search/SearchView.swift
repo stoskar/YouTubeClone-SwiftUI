@@ -32,6 +32,9 @@ struct SearchView: View {
         .onAppear { isFieldFocused = true }
         .task { await viewModel.load() }
         .task(id: viewModel.query) { await viewModel.queryChanged() }
+        .fullScreenCover(item: $viewModel.selectedVideo) { video in
+            VideoDetailView(video: video, onCloseTapped: { viewModel.closeVideo() })
+        }
     }
 
     // Back arrow + rounded text field with a clear button
@@ -98,7 +101,8 @@ struct SearchView: View {
                     channelName: video.channelName,
                     views: video.views,
                     uploadedAgo: video.uploadedAgo,
-                    duration: video.duration
+                    duration: video.duration,
+                    onTapped: { viewModel.selectVideo(video) }
                 )
             }
         }
