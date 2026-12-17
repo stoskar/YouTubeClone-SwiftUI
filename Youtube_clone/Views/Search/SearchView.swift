@@ -17,13 +17,15 @@ struct SearchView: View {
         VStack(spacing: 0) {
             searchBar
 
-            ScrollView {
-                if viewModel.isShowingRecents {
-                    recentList
-                } else if viewModel.showsNoResults {
-                    noResultsView
-                } else {
-                    resultsList
+            if viewModel.isShowingRecents {
+                recentList
+            } else {
+                ScrollView {
+                    if viewModel.showsNoResults {
+                        noResultsView
+                    } else {
+                        resultsList
+                    }
                 }
             }
         }
@@ -45,6 +47,7 @@ struct SearchView: View {
                 TextField("Search", text: $viewModel.query)
                     .focused($isFieldFocused)
                     .submitLabel(.search)
+                    .onSubmit { viewModel.submit() }
 
                 if !viewModel.query.isEmpty {
                     Button { viewModel.clearQuery() } label: {
@@ -63,22 +66,27 @@ struct SearchView: View {
         .padding(.vertical, 8)
     }
 
-    // Shown while the field is empty
+    // Shown while the field is empty. A List, because swipe-to-delete only works in a List.
     private var recentList: some View {
-        LazyVStack(alignment: .leading, spacing: 0) {
+        List {
             ForEach(viewModel.recentSearches, id: \.self) { term in
                 HStack(spacing: 16) {
                     Image(systemName: "clock.arrow.circlepath")
                         .foregroundStyle(.secondary)
                     Text(term)
                     Spacer()
-                    Image(systemName: "arrow.up.left")
-                        .foregroundStyle(.secondary)
+                    Button { viewModel.fillQuery(with: term) } label: {
+                        Image(systemName: "arrow.up.left")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.borderless) // keeps the arrow separate from the row tap
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
+                .contentShape(Rectangle()) // the whole row is tappable, not just the text
+                .onTapGesture { viewModel.selectRecent(term) }
             }
+            .onDelete { viewModel.removeRecents(at: $0) }
         }
+        .listStyle(.plain)
     }
 
     // Shown when something is typed and videos match

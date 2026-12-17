@@ -20,8 +20,10 @@ final class SearchViewModel {
     private(set) var videos: [Video] = []
     private(set) var errorMessage: String?
 
-    // Still fixed for now; step 6 makes these real.
+    /// Newest first. Starts with a few examples; not saved between launches yet.
     private(set) var recentSearches = ["swiftui animation", "figma auto layout", "ios 27 features"]
+
+    private static let maxRecents = 10
 
     private let videoService: VideoService
     private let debounce: Duration
@@ -84,5 +86,39 @@ final class SearchViewModel {
     func clearQuery() {
         query = ""
         searchedQuery = ""
+    }
+
+    /// Keyboard "Search" button: skip the debounce and remember the term.
+    func submit() {
+        searchedQuery = trimmedQuery
+        remember(trimmedQuery)
+    }
+
+    /// Tapping a recent row searches it at once.
+    func selectRecent(_ term: String) {
+        query = term
+        searchedQuery = term
+        remember(term)
+    }
+
+    /// The ↖ arrow: fill the field so it can be edited; the debounce does the rest.
+    func fillQuery(with term: String) {
+        query = term
+    }
+
+    /// Swipe-to-delete. (`remove(atOffsets:)` lives in SwiftUI, which a ViewModel doesn't import,
+    /// so remove from the highest index down to keep the lower ones valid.)
+    func removeRecents(at offsets: IndexSet) {
+        for index in offsets.sorted(by: >) {
+            recentSearches.remove(at: index)
+        }
+    }
+
+    /// Newest first, no duplicates (ignoring case), at most `maxRecents`.
+    private func remember(_ term: String) {
+        guard !term.isEmpty else { return }
+        recentSearches.removeAll { $0.caseInsensitiveCompare(term) == .orderedSame }
+        recentSearches.insert(term, at: 0)
+        recentSearches = Array(recentSearches.prefix(Self.maxRecents))
     }
 }
