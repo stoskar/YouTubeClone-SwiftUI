@@ -10,6 +10,7 @@ import SwiftUI
 struct MainTabView: View {
     @State private var selectedTab: AppTab = .home
     @State private var showAccount = false
+    @State private var showSearch = false
     @State private var startShortID: String?
 
     var body: some View {
@@ -18,6 +19,7 @@ struct MainTabView: View {
             case .home:
                 HomeView(
                     onProfileTapped: { showAccount = true },
+                    onSearchTapped: { showSearch = true },
                     onShortTapped: { short in
                         startShortID = short.id
                         selectedTab = .shorts
@@ -26,9 +28,15 @@ struct MainTabView: View {
             case .shorts:
                 ShortsView(startShortID: startShortID)
             case .subscriptions:
-                SubscriptionsView(onProfileTapped: { showAccount = true })
+                SubscriptionsView(
+                    onProfileTapped: { showAccount = true },
+                    onSearchTapped: { showSearch = true }
+                )
             case .library:
-                LibraryView(onProfileTapped: { showAccount = true })
+                LibraryView(
+                    onProfileTapped: { showAccount = true },
+                    onSearchTapped: { showSearch = true }
+                )
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -44,6 +52,9 @@ struct MainTabView: View {
             NavigationStack {
                 AccountView(onCloseTapped: { showAccount = false })
             }
+        }
+        .fullScreenCover(isPresented: $showSearch) {
+            SearchView(onBackTapped: { showSearch = false })
         }
     }
 }

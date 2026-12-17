@@ -9,13 +9,17 @@ import SwiftUI
 
 struct HomeView: View {
     var onProfileTapped: () -> Void = {}
+    var onSearchTapped: () -> Void = {}
     var onShortTapped: (Short) -> Void = { _ in }
 
     @State private var viewModel = HomeViewModel()
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBarView(onProfileTapped: onProfileTapped)
+            TopBarView(
+                onSearchTapped: onSearchTapped,
+                onProfileTapped: onProfileTapped
+            )
             categoryChips
 
             ScrollView {

@@ -9,12 +9,16 @@ import SwiftUI
 
 struct LibraryView: View {
     var onProfileTapped: () -> Void = {}
+    var onSearchTapped: () -> Void = {}
 
     @State private var viewModel = LibraryViewModel()
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBarView(onProfileTapped: onProfileTapped)
+            TopBarView(
+                onSearchTapped: onSearchTapped,
+                onProfileTapped: onProfileTapped
+            )
 
             ScrollView {
                 VStack(spacing: 0) {
