@@ -18,7 +18,11 @@ struct SearchView: View {
             searchBar
 
             if viewModel.isShowingRecents {
-                recentList
+                if viewModel.recentSearches.isEmpty {
+                    noRecentsView
+                } else {
+                    recentList
+                }
             } else {
                 ScrollView {
                     if viewModel.showsNoResults {
@@ -107,6 +111,19 @@ struct SearchView: View {
             }
         }
         .padding(.top, 8)
+    }
+
+    // Shown on first launch, before anything has been searched
+    private var noRecentsView: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "clock.arrow.circlepath")
+                .font(.system(size: 40))
+                .foregroundStyle(.secondary)
+            Text("Your searches will appear here")
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .padding(.top, 80)
     }
 
     // Shown when something is typed but nothing matches

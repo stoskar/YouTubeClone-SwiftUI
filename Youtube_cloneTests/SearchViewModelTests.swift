@@ -16,9 +16,18 @@ struct SearchViewModelTests {
         TestData.video(id: "c", title: "Prototyping Tips", channelName: "Figma"),
     ]
 
+    private static let exampleRecents = ["swiftui animation", "figma auto layout", "ios 27 features"]
+
     /// `debounce: .zero` makes `queryChanged()` finish at once, so tests never wait.
-    private func loadedViewModel(debounce: Duration = .zero) async -> SearchViewModel {
-        let viewModel = SearchViewModel(videoService: FakeVideoService(videos: videos), debounce: debounce)
+    private func loadedViewModel(
+        debounce: Duration = .zero,
+        recentStore: FakeRecentSearchStore = FakeRecentSearchStore(Self.exampleRecents)
+    ) async -> SearchViewModel {
+        let viewModel = SearchViewModel(
+            videoService: FakeVideoService(videos: videos),
+            recentStore: recentStore,
+            debounce: debounce
+        )
         await viewModel.load()
         return viewModel
     }
@@ -170,6 +179,48 @@ struct SearchViewModelTests {
         #expect(viewModel.recentSearches == [recents[1]])
     }
 
+    // MARK: - Saving recent searches
+
+    @Test func recentsLoadFromTheStore() async {
+        let viewModel = await loadedViewModel(recentStore: FakeRecentSearchStore(["saved earlier"]))
+
+        #expect(viewModel.recentSearches == ["saved earlier"])
+    }
+
+    @Test func loadingDoesNotSaveStraightBack() async {
+        let store = FakeRecentSearchStore(["saved earlier"])
+
+        _ = await loadedViewModel(recentStore: store)
+
+        #expect(store.saved.isEmpty)
+    }
+
+    @Test func changesAreSaved() async {
+        let store = FakeRecentSearchStore(["old"])
+        let viewModel = await loadedViewModel(recentStore: store)
+
+        viewModel.query = "figma"
+        viewModel.submit()
+        #expect(store.stored == ["figma", "old"])
+
+        viewModel.removeRecents(at: IndexSet([1]))
+        #expect(store.stored == ["figma"])
+    }
+
+    @Test func userDefaultsStoreRoundTrip() throws {
+        // A throwaway settings file, so the test never touches the app's real UserDefaults.
+        let suiteName = "SearchViewModelTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let store = UserDefaultsRecentSearchStore(defaults: defaults)
+
+        #expect(store.load().isEmpty)
+
+        store.save(["figma", "swiftui"])
+
+        #expect(UserDefaultsRecentSearchStore(defaults: defaults).load() == ["figma", "swiftui"])
+    }
+
     // MARK: - Opening a result
 
     @Test func selectingAResultOpensItAndRemembersTheSearch() async {
@@ -194,7 +245,11 @@ struct SearchViewModelTests {
     // MARK: - Loading
 
     @Test func failedLoadShowsError() async {
-        let viewModel = SearchViewModel(videoService: FakeVideoService(shouldFail: true), debounce: .zero)
+        let viewModel = SearchViewModel(
+            videoService: FakeVideoService(shouldFail: true),
+            recentStore: FakeRecentSearchStore(),
+            debounce: .zero
+        )
 
         await viewModel.load()
 

@@ -20,8 +20,10 @@ final class SearchViewModel {
     private(set) var videos: [Video] = []
     private(set) var errorMessage: String?
 
-    /// Newest first. Starts with a few examples; not saved between launches yet.
-    private(set) var recentSearches = ["swiftui animation", "figma auto layout", "ios 27 features"]
+    /// Newest first. `didSet` saves every change, so no action can forget to.
+    private(set) var recentSearches: [String] {
+        didSet { recentStore.save(recentSearches) }
+    }
 
     private static let maxRecents = 10
 
@@ -29,12 +31,20 @@ final class SearchViewModel {
     var selectedVideo: Video?
 
     private let videoService: VideoService
+    private let recentStore: RecentSearchStore
     private let debounce: Duration
 
     /// `debounce` is how long typing must pause before searching; tests pass a tiny value.
-    init(videoService: VideoService = MockVideoService(), debounce: Duration = .milliseconds(300)) {
+    init(
+        videoService: VideoService = MockVideoService(),
+        recentStore: RecentSearchStore = UserDefaultsRecentSearchStore(),
+        debounce: Duration = .milliseconds(300)
+    ) {
         self.videoService = videoService
+        self.recentStore = recentStore
         self.debounce = debounce
+        // didSet doesn't run inside init, so loading here doesn't save straight back.
+        self.recentSearches = recentStore.load()
     }
 
     /// The query without spaces at either end, so "  swift " searches for "swift".

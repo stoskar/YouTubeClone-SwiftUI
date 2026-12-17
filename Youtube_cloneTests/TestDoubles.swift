@@ -59,6 +59,26 @@ struct FakeUserService: UserService {
     }
 }
 
+/// Keeps the recent searches in memory instead of UserDefaults, and remembers what was saved.
+/// A class (not a struct) so the test can read `saved` after the ViewModel changed it.
+final class FakeRecentSearchStore: RecentSearchStore {
+    var stored: [String]
+    private(set) var saved: [[String]] = []
+
+    init(_ stored: [String] = []) {
+        self.stored = stored
+    }
+
+    func load() -> [String] {
+        stored
+    }
+
+    func save(_ searches: [String]) {
+        stored = searches
+        saved.append(searches)
+    }
+}
+
 // MARK: - Test data builders
 
 /// Short builders with sensible defaults, so a test only spells out what it cares about.
