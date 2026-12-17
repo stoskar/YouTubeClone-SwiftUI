@@ -62,25 +62,7 @@ struct SubscriptionsView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 16) {
                     ForEach(viewModel.channels) { channel in
-                        VStack(spacing: 6) {
-                            Circle()
-                                .fill(.gray)
-                                .frame(width: 64, height: 64)
-                                .overlay(alignment: .bottomTrailing) {
-                                    if channel.hasNewVideos {
-                                        Circle()
-                                            .fill(.blue)
-                                            .frame(width: 10, height: 10)
-                                            .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 2))
-                                    }
-                                }
-
-                            Text(channel.name)
-                                .font(.system(size: 12))
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                        }
-                        .frame(width: 72)
+                        ChannelAvatarView(name: channel.name, hasNewVideos: channel.hasNewVideos)
                     }
                 }
                 .padding(.horizontal, 16)
