@@ -14,6 +14,9 @@ final class SearchViewModel {
     /// Not private(set): the text field writes to it through a binding.
     var query = ""
 
+    /// What the results are based on. Only catches up with `query` after a pause in typing.
+    private(set) var searchedQuery = ""
+
     private(set) var videos: [Video] = []
     private(set) var errorMessage: String?
 
@@ -21,9 +24,12 @@ final class SearchViewModel {
     private(set) var recentSearches = ["swiftui animation", "figma auto layout", "ios 27 features"]
 
     private let videoService: VideoService
+    private let debounce: Duration
 
-    init(videoService: VideoService = MockVideoService()) {
+    /// `debounce` is how long typing must pause before searching; tests pass a tiny value.
+    init(videoService: VideoService = MockVideoService(), debounce: Duration = .milliseconds(300)) {
         self.videoService = videoService
+        self.debounce = debounce
     }
 
     /// The query without spaces at either end, so "  swift " searches for "swift".
@@ -36,18 +42,23 @@ final class SearchViewModel {
         trimmedQuery.isEmpty
     }
 
-    /// Videos whose title or channel contains the query, ignoring case and accents.
+    /// The typed text hasn't been searched yet (we're inside the debounce pause).
+    var isSearching: Bool {
+        trimmedQuery != searchedQuery
+    }
+
+    /// Videos whose title or channel contains the searched text, ignoring case and accents.
     var results: [Video] {
-        guard !isShowingRecents else { return [] }
+        guard !searchedQuery.isEmpty else { return [] }
         return videos.filter {
-            $0.title.localizedStandardContains(trimmedQuery)
-                || $0.channelName.localizedStandardContains(trimmedQuery)
+            $0.title.localizedStandardContains(searchedQuery)
+                || $0.channelName.localizedStandardContains(searchedQuery)
         }
     }
 
-    /// Something was typed but nothing matched.
+    /// Something was searched but nothing matched. Hidden while waiting, so it never flashes.
     var showsNoResults: Bool {
-        !isShowingRecents && results.isEmpty
+        !isShowingRecents && !isSearching && results.isEmpty
     }
 
     func load() async {
@@ -59,7 +70,19 @@ final class SearchViewModel {
         }
     }
 
+    /// Called on every change to `query`. The View runs it with `.task(id:)`, which cancels
+    /// the previous call, so only the last keystroke survives the pause.
+    func queryChanged() async {
+        do {
+            try await Task.sleep(for: debounce)
+        } catch {
+            return // cancelled by a newer keystroke
+        }
+        searchedQuery = trimmedQuery
+    }
+
     func clearQuery() {
         query = ""
+        searchedQuery = ""
     }
 }

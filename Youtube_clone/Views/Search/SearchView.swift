@@ -29,6 +29,7 @@ struct SearchView: View {
         }
         .onAppear { isFieldFocused = true }
         .task { await viewModel.load() }
+        .task(id: viewModel.query) { await viewModel.queryChanged() }
     }
 
     // Back arrow + rounded text field with a clear button
