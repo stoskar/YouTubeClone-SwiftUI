@@ -10,24 +10,25 @@ import SwiftUI
 struct SearchView: View {
     var onBackTapped: () -> Void = {}
 
-    @State private var query = ""
+    @State private var viewModel = SearchViewModel()
     @FocusState private var isFieldFocused: Bool
-
-    private let recentSearches = ["swiftui animation", "figma auto layout", "ios 27 features"]
 
     var body: some View {
         VStack(spacing: 0) {
             searchBar
 
             ScrollView {
-                if query.isEmpty {
+                if viewModel.isShowingRecents {
                     recentList
+                } else if viewModel.showsNoResults {
+                    noResultsView
                 } else {
                     resultsList
                 }
             }
         }
         .onAppear { isFieldFocused = true }
+        .task { await viewModel.load() }
     }
 
     // Back arrow + rounded text field with a clear button
@@ -40,12 +41,12 @@ struct SearchView: View {
             .buttonStyle(.plain)
 
             HStack {
-                TextField("Search", text: $query)
+                TextField("Search", text: $viewModel.query)
                     .focused($isFieldFocused)
                     .submitLabel(.search)
 
-                if !query.isEmpty {
-                    Button { query = "" } label: {
+                if !viewModel.query.isEmpty {
+                    Button { viewModel.clearQuery() } label: {
                         Image(systemName: "xmark")
                             .foregroundStyle(.secondary)
                     }
@@ -64,7 +65,7 @@ struct SearchView: View {
     // Shown while the field is empty
     private var recentList: some View {
         LazyVStack(alignment: .leading, spacing: 0) {
-            ForEach(recentSearches, id: \.self) { term in
+            ForEach(viewModel.recentSearches, id: \.self) { term in
                 HStack(spacing: 16) {
                     Image(systemName: "clock.arrow.circlepath")
                         .foregroundStyle(.secondary)
@@ -79,20 +80,34 @@ struct SearchView: View {
         }
     }
 
-    // Shown once something is typed (placeholder cards for now)
+    // Shown when something is typed and videos match
     private var resultsList: some View {
         LazyVStack(spacing: 24) {
-            ForEach(0..<3, id: \.self) { _ in
+            ForEach(viewModel.results) { video in
                 VideoCardView(
-                    title: "Result for \"\(query)\"",
-                    channelName: "Channel",
-                    views: "1K views",
-                    uploadedAgo: "1 day ago",
-                    duration: "10:00"
+                    title: video.title,
+                    channelName: video.channelName,
+                    views: video.views,
+                    uploadedAgo: video.uploadedAgo,
+                    duration: video.duration
                 )
             }
         }
         .padding(.top, 8)
+    }
+
+    // Shown when something is typed but nothing matches
+    private var noResultsView: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 40))
+                .foregroundStyle(.secondary)
+            Text("No results for \"\(viewModel.query)\"")
+                .font(.headline)
+            Text("Try different keywords")
+                .foregroundStyle(.secondary)
+        }
+        .padding(.top, 80)
     }
 }
 
