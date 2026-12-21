@@ -45,4 +45,14 @@ struct VideoDetailViewModelTests {
 
         #expect(viewModel.isSubscribed)
     }
+
+    @Test func openAndCloseChannel() {
+        let viewModel = VideoDetailViewModel(video: video, channelService: FakeChannelService())
+
+        viewModel.openChannel()
+        #expect(viewModel.isShowingChannel)
+
+        viewModel.closeChannel()
+        #expect(!viewModel.isShowingChannel)
+    }
 }

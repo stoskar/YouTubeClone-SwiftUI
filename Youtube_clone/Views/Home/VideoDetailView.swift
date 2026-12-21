@@ -43,6 +43,9 @@ struct VideoDetailView: View {
         .task {
             await viewModel.load()
         }
+        .fullScreenCover(isPresented: $viewModel.isShowingChannel) {
+            ChannelView(channelName: video.channelName, onBackTapped: { viewModel.closeChannel() })
+        }
     }
 
     private var player: some View {
@@ -73,12 +76,18 @@ struct VideoDetailView: View {
 
     private var channelRow: some View {
         HStack(spacing: 12) {
-            Circle()
-                .fill(.gray)
-                .frame(width: 36, height: 36)
+            // Avatar and name tap together to open the channel page.
+            Button { viewModel.openChannel() } label: {
+                HStack(spacing: 12) {
+                    Circle()
+                        .fill(.gray)
+                        .frame(width: 36, height: 36)
 
-            Text(video.channelName)
-                .font(.system(size: 15, weight: .medium))
+                    Text(video.channelName)
+                        .font(.system(size: 15, weight: .medium))
+                }
+            }
+            .buttonStyle(.plain)
 
             Spacer()
 

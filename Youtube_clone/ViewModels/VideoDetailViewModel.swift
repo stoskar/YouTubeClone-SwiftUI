@@ -13,6 +13,9 @@ final class VideoDetailViewModel {
     let video: Video
     private(set) var isSubscribed = false
 
+    /// When true, the View shows this video's channel page.
+    var isShowingChannel = false
+
     private let channelService: ChannelService
 
     init(video: Video, channelService: ChannelService = MockChannelService()) {
@@ -36,5 +39,13 @@ final class VideoDetailViewModel {
 
     func toggleSubscribe() {
         isSubscribed.toggle()
+    }
+
+    func openChannel() {
+        isShowingChannel = true
+    }
+
+    func closeChannel() {
+        isShowingChannel = false
     }
 }
